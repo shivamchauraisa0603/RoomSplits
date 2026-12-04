@@ -2,7 +2,14 @@ const { OwnerProfile } = require('../../models/OwnerProfile.model');
 const { Property } = require('../../models/Property.model');
 const { VisitRequest } = require('../../models/VisitRequest.model');
 const { Booking } = require('../../models/Booking.model');
-const { VerificationStatus, VisitStatus, BookingStatus } = require('../../constants/status');
+const { Payment } = require('../../models/Payment.model');
+const {
+  VerificationStatus,
+  VisitStatus,
+  BookingStatus,
+  PaymentType,
+  PaymentStatus,
+} = require('../../constants/status');
 const { AppError } = require('../../utils/appError.util');
 const { ErrorCode } = require('../../constants/errorCodes');
 const { uploadToCloudinary, getSignedUrl } = require('../../utils/cloudinary.util');
@@ -117,10 +124,16 @@ const getOwnerDashboardService = async (userId) => {
   );
   const propertyIds = ownerProperties.map((p) => p._id);
 
+  const paidVisitPaymentIds = await Payment.find({
+    type: PaymentType.VISIT_FEE,
+    status: PaymentStatus.CAPTURED,
+  }).distinct('_id');
+
   const [pendingVisits, pendingBookings, activeBookings] = await Promise.all([
     VisitRequest.countDocuments({
       propertyId: { $in: propertyIds },
       status: VisitStatus.PENDING,
+      paymentId: { $in: paidVisitPaymentIds },
     }),
     Booking.countDocuments({
       ownerId: userId,

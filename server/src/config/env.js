@@ -1,12 +1,14 @@
 require('dotenv').config();
 
+const clean = (val) => (typeof val === 'string' ? val.trim().replace(/^["']|["']$/g, '') : val);
+
 const required = (key) => {
-  const val = process.env[key];
+  const val = clean(process.env[key]);
   if (!val) throw new Error(`Missing required env variable: ${key}`);
   return val;
 };
 
-const optional = (key, fallback) => process.env[key] || fallback;
+const optional = (key, fallback) => clean(process.env[key]) || fallback;
 
 const env = {
   PORT: parseInt(optional('PORT', '5000'), 10),
@@ -26,6 +28,13 @@ const env = {
   OTP_EXPIRY_SECONDS: parseInt(optional('OTP_EXPIRY_SECONDS', '300'), 10),
   OTP_MAX_ATTEMPTS: parseInt(optional('OTP_MAX_ATTEMPTS', '3'), 10),
   OTP_MAX_SENDS_PER_HOUR: parseInt(optional('OTP_MAX_SENDS_PER_HOUR', '3'), 10),
+  ALLOW_DEV_OTP: optional('ALLOW_DEV_OTP', 'false') === 'true',
+
+  SMTP_HOST: optional('SMTP_HOST', 'smtp.gmail.com'),
+  SMTP_PORT: parseInt(optional('SMTP_PORT', '587'), 10),
+  SMTP_USER: optional('SMTP_USER', ''),
+  SMTP_PASS: optional('SMTP_PASS', ''),
+  SMTP_FROM: optional('SMTP_FROM', ''),
 
   RAZORPAY_KEY_ID: optional('RAZORPAY_KEY_ID', ''),
   RAZORPAY_KEY_SECRET: optional('RAZORPAY_KEY_SECRET', ''),
@@ -36,7 +45,10 @@ const env = {
   CLOUDINARY_API_SECRET: optional('CLOUDINARY_API_SECRET', ''),
 
   FRONTEND_URL: optional('FRONTEND_URL', 'http://localhost:3000'),
+  COOKIE_SAME_SITE: optional('COOKIE_SAME_SITE', 'lax'),
+  SERVE_FRONTEND: optional('SERVE_FRONTEND', 'auto'),
   ADMIN_EMAIL: optional('ADMIN_EMAIL', 'admin@platform.com'),
+  ADMIN_INITIAL_PASSWORD: optional('ADMIN_INITIAL_PASSWORD', ''),
 };
 
 module.exports = { env };

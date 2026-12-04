@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 160" fill="none">
+  <rect width="260" height="160" rx="20" fill="#131829" />
+  <!-- Subtle architectural grid lines -->
+  <g stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1">
+    <path d="M0 40 H260 M0 80 H260 M0 120 H260" />
+    <path d="M52 0 V160 M104 0 V160 M156 0 V160 M208 0 V160" />
+  </g>
+
+  <!-- Key-Building Mark -->
+  <g transform="translate(65 24)">
+    <path
+      d="M12 52 V15 H78 C83 4 97 2 106 7 C113 10 116 15 117 18 C122 20 123 28 117 30 C116 33 113 38 106 41 C97 46 83 44 78 33 H71"
+      stroke="#FFFFFF"
+      stroke-width="5.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path d="M28 15 V49" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="square" />
+    <path d="M44 15 V62" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="square" />
+    <path d="M59 15 V46" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="square" />
+
+    <rect x="93" y="16" width="8.5" height="16" rx="4.25" stroke="#FFFFFF" stroke-width="3.6" />
+
+    <rect x="18" y="23" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.92" />
+    <rect x="18" y="32" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.72" />
+    <rect x="18" y="41" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.52" />
+
+    <rect x="34" y="23" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.92" />
+    <rect x="34" y="32" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.78" />
+    <rect x="34" y="41" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.62" />
+    <rect x="34" y="50" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.48" />
+
+    <rect x="49.5" y="23" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.92" />
+    <rect x="49.5" y="32" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.65" />
+
+    <rect x="64" y="23" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.88" />
+    <rect x="64" y="32" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.58" />
+  </g>
+
+  <text
+    x="130"
+    y="128"
+    text-anchor="middle"
+    fill="#FFFFFF"
+    font-family="'Plus Jakarta Sans', Inter, system-ui, sans-serif"
+    font-size="22"
+    font-weight="800"
+    letter-spacing="4"
+  >
+    ROOMSPLITS
+  </text>
+</svg>

@@ -5,6 +5,7 @@ const { VisitRequest } = require('../../models/VisitRequest.model');
 const { Notification } = require('../../models/Notification.model');
 const { PaymentType, PaymentStatus, VISIT_FEE_AMOUNT } = require('../../constants/status');
 const { Role } = require('../../constants/roles');
+const { env } = require('../../config/env');
 const { AppError } = require('../../utils/appError.util');
 const { ErrorCode } = require('../../constants/errorCodes');
 const { generateIdempotencyKey } = require('../../utils/idempotency.util');
@@ -28,6 +29,22 @@ const createOrderService = async (userId, data) => {
 
   const client = getRazorpayClient();
   if (!client) {
+    if (env.NODE_ENV === 'development') {
+      const devOrderId = `order_dev_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      return Payment.create({
+        userId,
+        type: data.type,
+        amount,
+        currency: 'INR',
+        status: PaymentStatus.PENDING,
+        provider: 'razorpay_dev',
+        providerOrderId: devOrderId,
+        idempotencyKey,
+        refEntityType: data.refEntityType,
+        refEntityId: data.refEntityId,
+        metadata: { devSimulated: true },
+      });
+    }
     throw new AppError('Payment gateway is not configured', 503, ErrorCode.PAYMENT_ORDER_FAILED);
   }
 

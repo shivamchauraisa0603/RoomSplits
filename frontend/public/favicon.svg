@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="28" fill="#131829" />
+  <g transform="translate(8 32) scale(0.88)">
+    <!-- Key top spine + 4 building tower walls -->
+    <path
+      d="M12 52 V15 H78 C83 4 97 2 106 7 C113 10 116 15 117 18 C122 20 123 28 117 30 C116 33 113 38 106 41 C97 46 83 44 78 33 H71"
+      stroke="#FFFFFF"
+      stroke-width="5.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path d="M28 15 V49" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="square" />
+    <path d="M44 15 V62" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="square" />
+    <path d="M59 15 V46" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="square" />
+
+    <!-- Keyhole pill slot inside bow -->
+    <rect x="93" y="16" width="8.5" height="16" rx="4.25" stroke="#FFFFFF" stroke-width="3.6" />
+
+    <!-- Building windows -->
+    <rect x="18" y="23" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.92" />
+    <rect x="18" y="32" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.72" />
+    <rect x="18" y="41" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.52" />
+
+    <rect x="34" y="23" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.92" />
+    <rect x="34" y="32" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.78" />
+    <rect x="34" y="41" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.62" />
+    <rect x="34" y="50" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.48" />
+
+    <rect x="49.5" y="23" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.92" />
+    <rect x="49.5" y="32" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.65" />
+
+    <rect x="64" y="23" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.88" />
+    <rect x="64" y="32" width="4" height="4" rx="0.6" fill="#FFFFFF" opacity="0.58" />
+  </g>
+</svg>

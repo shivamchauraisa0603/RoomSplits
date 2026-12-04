@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 340 340" fill="none">
+  <g stroke="#5267b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.22">
+    <!-- Cozy House / PG Building (top-left) -->
+    <g transform="translate(22 22) rotate(-6 26 26)">
+      <path d="M6 24 L26 8 L46 24" />
+      <path d="M11 21 V44 H41 V21" />
+      <path d="M22 44 V32 C22 29.5 30 29.5 30 32 V44" />
+      <rect x="15" y="25" width="5" height="5" rx="1" />
+      <rect x="32" y="25" width="5" height="5" rx="1" />
+      <path d="M35 15 V10 H39 V18" />
+    </g>
+
+    <!-- WiFi Signal Waves (top-center) -->
+    <g transform="translate(132 24) rotate(8 18 16)">
+      <path d="M4 14 C12 6 24 6 32 14" />
+      <path d="M9 19 C14 14 22 14 27 19" />
+      <path d="M14 24 C16.5 21.5 19.5 21.5 22 24" />
+      <circle cx="18" cy="28" r="1.5" fill="#5267b8" stroke="none" />
+    </g>
+
+    <!-- Cozy Bed & Pillow (top-right) -->
+    <g transform="translate(234 26) rotate(-4 28 20)">
+      <path d="M6 12 V32" />
+      <path d="M6 24 H50 V32" />
+      <path d="M6 28 H50" />
+      <rect x="10" y="16" width="12" height="7" rx="3" />
+      <path d="M24 24 V19 C24 17 26 16 29 16 H46 C48.5 16 50 18 50 20 V24" />
+      <path d="M11 32 V36" />
+      <path d="M45 32 V36" />
+    </g>
+
+    <!-- House Key & Tag (upper-mid-left) -->
+    <g transform="translate(86 100) rotate(14 22 18)">
+      <circle cx="12" cy="18" r="8" />
+      <circle cx="12" cy="18" r="2.8" />
+      <path d="M20 18 H42" />
+      <path d="M34 18 V24" />
+      <path d="M40 18 V23" />
+      <path d="M7 11 C4 7 6 3 10 4" />
+    </g>
+
+    <!-- Study Desk Lamp (center) -->
+    <g transform="translate(174 104) rotate(-8 20 22)">
+      <path d="M10 38 H28" />
+      <path d="M19 38 L14 22 L24 11" />
+      <circle cx="14" cy="22" r="2" />
+      <path d="M22 9 L33 14 L27 22 L19 16 Z" />
+      <path d="M31 20 L35 23" />
+      <path d="M27 24 L29 28" />
+    </g>
+
+    <!-- Location Pin (mid-right) -->
+    <g transform="translate(278 106) rotate(7 16 20)">
+      <path d="M16 36 C16 36 28 24 28 15 C28 8.4 22.6 3 16 3 C9.4 3 4 8.4 4 15 C4 24 16 36 16 36 Z" />
+      <circle cx="16" cy="15" r="4.5" />
+    </g>
+
+    <!-- Steaming Coffee Mug (mid-left edge) -->
+    <g transform="translate(18 166) rotate(-7 20 20)">
+      <path d="M8 16 H26 V30 C26 34 22 36 17 36 C12 36 8 34 8 30 Z" />
+      <path d="M26 19 H30 C32.5 19 33.5 21 33.5 23.5 C33.5 26 32.5 28 30 28 H26" />
+      <path d="M13 11 C11 8 15 6 13 3" />
+      <path d="M20 11 C18 8 22 6 20 3" />
+    </g>
+
+    <!-- Open Study Book (lower-center-left) -->
+    <g transform="translate(106 184) rotate(5 24 18)">
+      <path d="M4 10 C11 8 19 9 24 13 C29 9 37 8 44 10 V32 C37 30 29 31 24 35 C19 31 11 30 4 32 Z" />
+      <path d="M24 13 V35" />
+      <path d="M9 17 C13 16 17 17 20 18" />
+      <path d="M9 23 C13 22 17 23 20 24" />
+      <path d="M28 18 C31 17 35 16 39 17" />
+      <path d="M28 24 C31 23 35 22 39 23" />
+    </g>
+
+    <!-- Trust Shield Check (lower-right) -->
+    <g transform="translate(216 186) rotate(-6 20 20)">
+      <path d="M20 4 L34 9 V19 C34 28 27.5 34 20 37 C12.5 34 6 28 6 19 V9 Z" />
+      <path d="M14 20 L18.5 24.5 L27 15.5" />
+    </g>
+
+    <!-- Potted Plant (bottom-left) -->
+    <g transform="translate(46 258) rotate(4 18 22)">
+      <path d="M11 26 H25 L23 38 H13 Z" />
+      <path d="M9 26 H27" />
+      <path d="M18 26 V13" />
+      <path d="M18 20 C12 20 9 16 11 12 C15 12 18 15 18 20 Z" />
+      <path d="M18 17 C24 17 27 13 25 9 C21 9 18 12 18 17 Z" />
+    </g>
+
+    <!-- Roommates Split / Overlapping Hearts & Coins (bottom-center) -->
+    <g transform="translate(154 268) rotate(-5 22 18)">
+      <circle cx="15" cy="18" r="10" />
+      <circle cx="29" cy="18" r="10" />
+      <path d="M22 11 V25" />
+    </g>
+
+    <!-- Laptop / Study Workspace (bottom-right) -->
+    <g transform="translate(254 256) rotate(8 24 20)">
+      <rect x="8" y="8" width="32" height="20" rx="2.5" />
+      <path d="M4 32 H44 L40 28 H8 Z" />
+      <path d="M16 15 L20 18 L16 21" />
+      <path d="M23 21 H29" />
+    </g>
+  </g>
+
+  <!-- Subtle accent sparkles, squiggles & dots (brand orange + emerald + soft indigo) -->
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Sparkles -->
+    <path d="M95 38 L95 46 M91 42 L99 42" stroke="#fd651e" stroke-width="1.6" opacity="0.22" />
+    <path d="M206 60 L206 68 M202 64 L210 64" stroke="#006948" stroke-width="1.6" opacity="0.20" />
+    <path d="M294 202 L294 210 M290 206 L298 206" stroke="#fd651e" stroke-width="1.6" opacity="0.22" />
+    <path d="M126 306 L126 314 M122 310 L130 310" stroke="#006948" stroke-width="1.6" opacity="0.20" />
+
+    <!-- Playful dotted arcs -->
+    <path d="M58 84 Q 70 72 80 82" stroke="#5267b8" stroke-width="1.4" stroke-dasharray="2 4" opacity="0.22" />
+    <path d="M242 152 Q 254 140 264 150" stroke="#5267b8" stroke-width="1.4" stroke-dasharray="2 4" opacity="0.22" />
+    <path d="M162 238 Q 174 228 184 238" stroke="#5267b8" stroke-width="1.4" stroke-dasharray="2 4" opacity="0.22" />
+
+    <!-- Tiny confetti dots -->
+    <circle cx="164" cy="76" r="2" fill="#5267b8" opacity="0.18" />
+    <circle cx="318" cy="64" r="2" fill="#fd651e" opacity="0.20" />
+    <circle cx="68" cy="222" r="2.2" fill="#006948" opacity="0.18" />
+    <circle cx="230" cy="312" r="2" fill="#5267b8" opacity="0.18" />
+    <circle cx="18" cy="316" r="1.8" fill="#fd651e" opacity="0.18" />
+  </g>
+</svg>

@@ -5,7 +5,7 @@ const { VerificationStatus } = require('../../constants/status');
 const { Role } = require('../../constants/roles');
 const { AppError } = require('../../utils/appError.util');
 const { ErrorCode } = require('../../constants/errorCodes');
-const { uploadToCloudinary, deleteFromCloudinary } = require('../../utils/cloudinary.util');
+const { uploadToCloudinary, deleteFromCloudinary, getSignedUrl } = require('../../utils/cloudinary.util');
 const { getPaginationOptions, getPaginationMeta } = require('../../utils/pagination.util');
 
 const formatProperty = (doc) => {
@@ -14,7 +14,12 @@ const formatProperty = (doc) => {
     ...obj,
     photoUrls: (obj.photos || []).map((publicId) => ({
       publicId,
-      url: cloudinary.url(publicId, { secure: true, quality: 'auto', fetch_format: 'auto' }),
+      url:
+        publicId.startsWith('http://') ||
+        publicId.startsWith('https://') ||
+        publicId.startsWith('local:')
+          ? getSignedUrl(publicId)
+          : cloudinary.url(publicId, { secure: true, quality: 'auto', fetch_format: 'auto' }),
     })),
   };
 };

@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -25,13 +27,37 @@ const adminRoutes = require('./modules/admin/admin.routes');
 
 const app = express();
 
+app.set('trust proxy', 1);
+
 // ─── Security & Core Middleware ───────────────────────────────────────────────
-app.use(helmet());
-app.use(cors({
-  origin: env.FRONTEND_URL,
-  credentials: true,
-  methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-}));
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: false,
+  }),
+);
+
+const allowedOrigins = env.FRONTEND_URL.split(',').map((o) => o.trim()).filter(Boolean);
+app.use(
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    const host = req.get('host');
+    const isSameHostOrigin =
+      Boolean(origin && host) &&
+      (origin === `https://${host}` || origin === `http://${host}`);
+
+    if (!origin || isSameHostOrigin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+      callback(null, {
+        origin: true,
+        credentials: true,
+        methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+      });
+    } else {
+      callback(new Error(`Origin ${origin} not allowed by CORS`));
+    }
+  }),
+);
+
 app.use(compression());
 app.use(
   express.json({
@@ -52,7 +78,8 @@ if (env.NODE_ENV !== 'test') {
 // ─── Rate Limiting ────────────────────────────────────────────────────────────
 app.use('/api', globalRateLimit);
 
-// ─── Health Check ─────────────────────────────────────────────────────────────
+// ─── Health Check & Local Dev Uploads ─────────────────────────────────────────
+app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 app.get('/api/v1/health', (_req, res) => {
   res.json({ success: true, data: { status: 'ok', timestamp: new Date().toISOString() } });
 });
@@ -70,6 +97,23 @@ app.use('/api/v1/inspections', inspectionRoutes);
 app.use('/api/v1/reviews', reviewRoutes);
 app.use('/api/v1/support', supportRoutes);
 app.use('/api/v1/admin', adminRoutes);
+
+// ─── Optional Built Frontend Serving (Single-Server Deploy) ───────────────────
+const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+const frontendIndex = path.join(frontendDist, 'index.html');
+const shouldServeFrontend =
+  env.SERVE_FRONTEND === 'true' ||
+  (env.SERVE_FRONTEND === 'auto' && env.NODE_ENV === 'production' && fs.existsSync(frontendIndex));
+
+if (shouldServeFrontend && fs.existsSync(frontendIndex)) {
+  app.use(express.static(frontendDist));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+      return next();
+    }
+    return res.sendFile(frontendIndex);
+  });
+}
 
 // ─── 404 & Error Handlers ─────────────────────────────────────────────────────
 app.use(notFoundHandler);

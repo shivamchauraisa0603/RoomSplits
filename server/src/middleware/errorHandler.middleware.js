@@ -3,6 +3,13 @@ const { ErrorCode } = require('../constants/errorCodes');
 const { logger } = require('../utils/logger.util');
 
 const errorHandler = (err, _req, res, _next) => {
+  if (err && err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({
+      success: false,
+      error: { code: ErrorCode.FILE_TOO_LARGE, message: 'Uploaded file exceeds maximum allowed size', statusCode: 413 },
+    });
+  }
+
   if (err instanceof AppError && err.isOperational) {
     return res.status(err.statusCode).json({
       success: false,

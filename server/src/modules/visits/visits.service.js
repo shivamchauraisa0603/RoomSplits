@@ -127,7 +127,17 @@ const payVisitService = async (studentId, visitId, paymentData) => {
   const visit = await VisitRequest.findOne({ _id: visitId, studentId });
   if (!visit) throw new AppError('Visit request not found', 404, ErrorCode.NOT_FOUND);
 
+  if (visit.paymentId) {
+    const existingPayment = await Payment.findById(visit.paymentId);
+    if (existingPayment && existingPayment.status === PaymentStatus.CAPTURED) {
+      return { visitRequest: visit, payment: existingPayment };
+    }
+  }
+
   const payment = await verifyPaymentService(studentId, paymentData);
+  if (visit.paymentId && String(visit.paymentId) !== String(payment._id)) {
+    throw new AppError('Payment does not match this visit request', 400, ErrorCode.VALIDATION_ERROR);
+  }
 
   // Reserve slot capacity atomically if not yet reserved
   const slot = await VisitSlot.findOneAndUpdate(
@@ -161,7 +171,7 @@ const listMyVisitsService = async (studentId, query) => {
     VisitRequest.find(filter)
       .populate('propertyId', 'name address city locality')
       .populate('slotId', 'date startTime endTime')
-      .populate('paymentId', 'status amount providerPaymentId')
+      .populate('paymentId', 'status amount providerOrderId providerPaymentId provider')
       .sort({ createdAt: -1 })
       .skip((options.page - 1) * options.limit)
       .limit(options.limit),
@@ -215,6 +225,9 @@ const cancelVisitService = async (studentId, visitId, reason) => {
       });
       payment.status = PaymentStatus.REFUNDED;
       await payment.save();
+    } else if (payment.provider === 'razorpay_dev') {
+      payment.status = PaymentStatus.REFUNDED;
+      await payment.save();
     }
   }
 
@@ -257,7 +270,16 @@ const listOwnerVisitsService = async (ownerId, query) => {
   const properties = await Property.find({ ownerId, isDeleted: false }).select('_id');
   const propertyIds = properties.map((p) => p._id);
 
-  const filter = { propertyId: { $in: propertyIds } };
+  // Only expose visit requests where the ₹9 visit fee has actually been paid
+  const paidPaymentIds = await Payment.find({
+    type: PaymentType.VISIT_FEE,
+    status: { $in: [PaymentStatus.CAPTURED, PaymentStatus.REFUNDED] },
+  }).distinct('_id');
+
+  const filter = {
+    propertyId: { $in: propertyIds },
+    paymentId: { $in: paidPaymentIds },
+  };
   if (query.status) filter.status = query.status;
 
   const [items, total] = await Promise.all([
@@ -281,6 +303,15 @@ const updateVisitStatusByOwnerService = async (ownerId, visitId, newStatus, reas
 
   if (!visit.propertyId || String(visit.propertyId.ownerId) !== String(ownerId)) {
     throw new AppError('Not authorized to manage this visit', 403, ErrorCode.RESOURCE_NOT_OWNER);
+  }
+
+  const payment = visit.paymentId ? await Payment.findById(visit.paymentId) : null;
+  if (!payment || payment.status !== PaymentStatus.CAPTURED) {
+    throw new AppError(
+      'Cannot manage this visit until the student pays the ₹9 visit fee',
+      400,
+      ErrorCode.VALIDATION_ERROR,
+    );
   }
 
   visit.status = newStatus;
