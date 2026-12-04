@@ -44,16 +44,25 @@ export function ExplorePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const prevLocationKeyRef = useRef<string | null>(null);
+  const didMountRef = useRef(false);
 
   useEffect(() => {
     const locKey = location ? `${location.lat}:${location.lng}:${location.label}` : null;
-    if (locKey && locKey !== prevLocationKeyRef.current) {
-      const detectedCity = location?.city || location?.label || '';
-      if (detectedCity && !searchParams.get('city')) {
-        setCity(detectedCity);
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      prevLocationKeyRef.current = locKey;
+      if (!searchParams.get('city') && location) {
+        setCity(location.label || location.city || '');
+      }
+      return;
+    }
+
+    if (locKey !== prevLocationKeyRef.current) {
+      prevLocationKeyRef.current = locKey;
+      if (location) {
+        setCity(location.label || location.city || '');
       }
     }
-    prevLocationKeyRef.current = locKey;
   }, [location, searchParams]);
 
   const fetchListings = useCallback(async () => {
@@ -61,9 +70,17 @@ export function ExplorePage() {
     setError('');
     try {
       const useGeo = nearMe && location;
+      const trimmedCity = city.trim();
+      const matchesDetectedLabel = Boolean(location && trimmedCity && trimmedCity === location.label);
+      const effectiveCity = useGeo && matchesDetectedLabel
+        ? undefined
+        : matchesDetectedLabel
+          ? location?.city || trimmedCity
+          : trimmedCity || undefined;
+
       const res = await propertiesApi.search({
         q: q.trim() || undefined,
-        city: city.trim() || undefined,
+        city: effectiveCity,
         type: type || undefined,
         gender: gender || undefined,
         maxRent: maxRent < 50000 ? maxRent : undefined,
@@ -186,12 +203,12 @@ export function ExplorePage() {
                         const nextNearMe = !nearMe;
                         setNearMe(nextNearMe);
                         if (nextNearMe && !city.trim()) {
-                          setCity(location.city || location.label || '');
+                          setCity(location.label || location.city || '');
                         }
                       } else {
                         const detected = await detectLiveLocation();
                         if (detected) {
-                          setCity(detected.city || detected.label || '');
+                          setCity(detected.label || detected.city || '');
                           setNearMe(true);
                         } else {
                           openLocationModal();

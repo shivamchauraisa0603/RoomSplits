@@ -66,13 +66,25 @@ async function reverseGeocode(lat: number, lng: number): Promise<Partial<LiveLoc
         city_district?: string;
         city?: string;
         town?: string;
+        municipality?: string;
+        village?: string;
         state_district?: string;
+        county?: string;
+        state?: string;
         postcode?: string;
         road?: string;
       };
     };
     const addr = data.address || {};
-    const city = addr.city || addr.town || addr.state_district || '';
+    const city =
+      addr.city ||
+      addr.town ||
+      addr.municipality ||
+      addr.village ||
+      addr.state_district ||
+      addr.county ||
+      addr.state ||
+      '';
     const locality = addr.suburb || addr.neighbourhood || addr.city_district || city;
     const parts = Array.from(new Set([locality, city].filter(Boolean)));
     const label = parts.join(', ') || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
