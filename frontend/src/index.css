@@ -7,6 +7,8 @@
   body {
     margin: 0;
     padding: 0;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
     overscroll-behavior: none;
@@ -14,6 +16,27 @@
     color: #131b2e;
     font-family: 'Inter', system-ui, sans-serif;
   }
+  button,
+  a,
+  select {
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .doodle-wallpaper {

@@ -1,0 +1,32 @@
+{
+  "name": "Roomsplits — Verified Student Housing & Escrow",
+  "short_name": "Roomsplits",
+  "description": "Verified student PGs & hostels, ₹9 scheduled inspections, and fiduciary security deposit escrow.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#faf8ff",
+  "theme_color": "#131829",
+  "categories": ["lifestyle", "education", "business"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

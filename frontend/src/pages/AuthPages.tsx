@@ -410,16 +410,16 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface">
+    <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-clip">
       {/* Matching White Header */}
-      <header className="sticky top-0 z-40 h-16 sm:h-20 border-b border-outline-variant/40 bg-surface-container-lowest/90 backdrop-blur-xl px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Link to="/">
+      <header className="sticky top-0 z-40 h-16 sm:h-20 border-b border-outline-variant/40 bg-surface-container-lowest/90 backdrop-blur-xl px-2.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-3 pt-safe">
+        <div className="flex items-center gap-2 min-w-0">
+          <Link to="/" className="shrink-0">
             <RoomsplitsLogo badgeText="Governance & Trust" />
           </Link>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={openLocationModal}
@@ -430,9 +430,10 @@ export function AdminLoginPage() {
           </button>
           <Link
             to="/login"
-            className="px-3.5 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-label-md text-on-surface"
+            className="px-2.5 sm:px-3.5 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-label-sm sm:text-label-md text-on-surface whitespace-nowrap"
           >
-            Student / Owner Login
+            <span className="sm:hidden">User Login</span>
+            <span className="hidden sm:inline">Student / Owner Login</span>
           </Link>
         </div>
       </header>

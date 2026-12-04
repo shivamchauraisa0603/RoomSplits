@@ -15,10 +15,10 @@ export function AdminLayout() {
       : 'px-3.5 py-2 rounded-lg text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface whitespace-nowrap transition-colors';
 
   return (
-    <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-hidden">
-      <header className="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-outline-variant/40">
+    <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-clip">
+      <header className="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-outline-variant/40 pt-safe">
         {/* Top Row: Brand + Location on left, Status & Actions on right */}
-        <div className="h-16 max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
+        <div className="h-16 max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             <Link to="/admin" className="shrink-0">
               <RoomsplitsLogo badgeText="Governance & Trust" />
@@ -99,7 +99,7 @@ export function AdminLayout() {
         </nav>
       </header>
 
-      <main className="w-full pt-[112px] flex-1">
+      <main className="w-full pt-[106px] sm:pt-[112px] flex-1 pb-safe">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
           <Outlet />
         </div>

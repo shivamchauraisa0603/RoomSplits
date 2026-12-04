@@ -40,7 +40,7 @@ export function LocationModal() {
       aria-modal="true"
       aria-labelledby="location-modal-title"
     >
-      <div className="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl bg-surface-container-lowest border border-outline-variant/50 shadow-2xl p-5 sm:p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div className="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl bg-surface-container-lowest border border-outline-variant/50 shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-5 max-h-[92vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
@@ -156,7 +156,7 @@ export function LocationModal() {
         </div>
 
         {/* Manual City Input */}
-        <form onSubmit={handleManualSubmit} className="flex gap-2 pt-2 border-t border-outline-variant/30">
+        <form onSubmit={handleManualSubmit} className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-outline-variant/30">
           <input
             value={manualCity}
             onChange={(e) => setManualCity(e.target.value)}

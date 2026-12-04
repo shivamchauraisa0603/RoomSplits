@@ -71,7 +71,7 @@ export function PaymentModal() {
     >
       <form
         onSubmit={handleConfirm}
-        className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-surface-container-lowest border border-outline-variant/50 shadow-2xl overflow-hidden"
+        className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-surface-container-lowest border border-outline-variant/50 shadow-2xl overflow-y-auto max-h-[92vh] pb-[max(0px,env(safe-area-inset-bottom))]"
       >
         <div className="bg-primary text-on-primary p-5 flex items-center justify-between">
           <div>

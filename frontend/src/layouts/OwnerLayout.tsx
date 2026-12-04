@@ -15,11 +15,11 @@ export function OwnerLayout() {
       : 'px-3.5 py-2 rounded-lg text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface whitespace-nowrap transition-colors';
 
   return (
-    <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-hidden">
-      <header className="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-outline-variant/40">
+    <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-clip">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-outline-variant/40 pt-safe">
         {/* Top Row: Brand + Location on left, Actions on right */}
-        <div className="h-16 max-w-7xl mx-auto px-3 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+        <div className="h-16 max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-10 flex items-center justify-between gap-1.5 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-4 min-w-0">
             <Link to="/owner" className="shrink-0">
               <RoomsplitsLogo badgeText="Host Hub" subtitle="Owner & Property Portal" />
             </Link>
@@ -27,31 +27,32 @@ export function OwnerLayout() {
             <button
               type="button"
               onClick={openLocationModal}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-label-sm text-on-surface max-w-[140px] sm:max-w-[200px] shrink-0"
+              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-label-sm text-on-surface max-w-[84px] sm:max-w-[200px] min-w-0"
               title="Set or auto-fetch live location"
             >
               <span className="material-symbols-outlined text-primary text-[15px] shrink-0">my_location</span>
-              <span className="truncate">{location ? location.label : 'Set Location'}</span>
+              <span className="truncate">{location ? location.label : 'Location'}</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               to="/owner/properties?new=1"
-              className="h-9 px-3 sm:px-3.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-label-sm sm:text-label-md flex items-center gap-1 transition-colors shadow-sm whitespace-nowrap"
+              aria-label="Add Property"
+              className="h-8 sm:h-9 px-2 sm:px-3.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-label-sm sm:text-label-md flex items-center gap-1 transition-colors shadow-sm whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-[18px]">add</span>
               <span className="hidden sm:inline">Add Property</span>
             </Link>
             <Link
               to="/"
-              className="h-9 px-2.5 sm:px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-label-sm sm:text-label-md text-on-surface flex items-center whitespace-nowrap"
+              className="h-8 sm:h-9 px-2 sm:px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-label-sm sm:text-label-md text-on-surface flex items-center whitespace-nowrap"
             >
               <span className="sm:hidden">Explore</span>
               <span className="hidden sm:inline">Student View</span>
             </Link>
             {user ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-outline-variant/50">
+              <div className="flex items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 border-l border-outline-variant/50">
                 <div className="hidden md:flex flex-col text-right">
                   <span className="text-label-md text-on-surface font-semibold leading-tight">
                     {user.name || user.mobile || user.email || 'Owner'}
@@ -61,7 +62,7 @@ export function OwnerLayout() {
                 <button
                   type="button"
                   onClick={() => void logout().then(() => navigate('/login'))}
-                  className="h-9 px-2.5 rounded-lg bg-surface-container-low hover:bg-error-container hover:text-on-error-container text-label-sm whitespace-nowrap"
+                  className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg bg-surface-container-low hover:bg-error-container hover:text-on-error-container text-label-sm whitespace-nowrap"
                 >
                   Logout
                 </button>
@@ -69,9 +70,10 @@ export function OwnerLayout() {
             ) : (
               <Link
                 to="/login?role=owner"
-                className="h-9 px-3 sm:px-4 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary text-label-sm sm:text-label-md flex items-center whitespace-nowrap"
+                className="h-8 sm:h-9 px-2.5 sm:px-4 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary text-label-sm sm:text-label-md flex items-center whitespace-nowrap"
               >
-                Host Sign In
+                <span className="sm:hidden">Sign In</span>
+                <span className="hidden sm:inline">Host Sign In</span>
               </Link>
             )}
           </div>
@@ -108,7 +110,7 @@ export function OwnerLayout() {
         </nav>
       </header>
 
-      <main className="w-full pt-[112px] flex-1">
+      <main className="w-full pt-[106px] sm:pt-[112px] flex-1 pb-safe">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
           <Outlet />
         </div>

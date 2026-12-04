@@ -323,7 +323,7 @@ export function ExplorePage() {
                 </button>
               </div>
 
-              <div className="flex items-center gap-3 min-w-[230px]">
+              <div className="flex items-center gap-3 w-full sm:w-auto sm:min-w-[230px]">
                 <span className="text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
                   Max Rent: <strong className="text-primary tabular-nums">{formatINR(maxRent)}</strong>
                 </span>

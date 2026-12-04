@@ -52,19 +52,19 @@ interface RoomsplitsLogoProps {
 
 export function RoomsplitsLogo({ subtitle, badgeText, compact = false }: RoomsplitsLogoProps) {
   return (
-    <div className="flex items-center gap-2.5 shrink-0">
+    <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
       <div
         className={`${
-          compact ? 'h-8 px-2 rounded-lg' : 'h-9 sm:h-10 px-2.5 rounded-xl'
+          compact ? 'h-8 px-2 rounded-lg' : 'h-8 sm:h-10 px-1.5 sm:px-2.5 rounded-lg sm:rounded-xl'
         } bg-[#131829] border border-[#252d47] flex items-center justify-center shadow-sm`}
       >
         <RoomsplitsKeyMark
-          className={compact ? 'w-9 h-5 text-white' : 'w-10 sm:w-11 h-6 sm:h-[26px] text-white'}
+          className={compact ? 'w-8 sm:w-9 h-5 text-white' : 'w-8 sm:w-11 h-5 sm:h-[26px] text-white'}
         />
       </div>
-      <div className="flex flex-col">
+      <div className="flex flex-col min-w-0">
         <div className="flex items-center gap-1.5">
-          <span className="text-title-md sm:text-headline-sm font-extrabold tracking-wide text-[#131829] leading-none uppercase">
+          <span className="text-[14px] sm:text-headline-sm font-extrabold tracking-wide text-[#131829] leading-none uppercase">
             Roomsplits
           </span>
           {badgeText && (

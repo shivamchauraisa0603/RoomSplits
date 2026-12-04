@@ -106,7 +106,15 @@ const shouldServeFrontend =
   (env.SERVE_FRONTEND === 'auto' && env.NODE_ENV === 'production' && fs.existsSync(frontendIndex));
 
 if (shouldServeFrontend && fs.existsSync(frontendIndex)) {
-  app.use(express.static(frontendDist));
+  app.use(
+    express.static(frontendDist, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('sw.js') || filePath.endsWith('manifest.webmanifest')) {
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        }
+      },
+    }),
+  );
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
       return next();

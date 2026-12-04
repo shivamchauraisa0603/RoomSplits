@@ -6,6 +6,11 @@ import { useLocationContext } from '../context/LocationContext';
 import { usersApi } from '../lib/api';
 import type { NotificationItem } from '../types/api';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export function StudentLayout() {
   const { user, compareIds, logout } = useAuth();
   const { location, openLocationModal } = useLocationContext();
@@ -14,6 +19,21 @@ export function StudentLayout() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => setInstallPrompt(null);
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
 
   useEffect(() => {
     if (!user) {
@@ -53,10 +73,10 @@ export function StudentLayout() {
       : 'flex flex-col items-center justify-center py-1.5 text-on-surface-variant';
 
   return (
-    <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-hidden">
-      <header className="fixed top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-b border-outline-variant/40">
-        <div className="h-16 sm:h-20 max-w-7xl mx-auto px-3 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+    <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-clip">
+      <header className="fixed top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-b border-outline-variant/40 pt-safe">
+        <div className="h-16 sm:h-20 max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-10 flex items-center justify-between gap-1.5 sm:gap-4">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <Link to="/" className="shrink-0">
               <RoomsplitsLogo subtitle="Student Housing" />
             </Link>
@@ -65,7 +85,7 @@ export function StudentLayout() {
             <button
               type="button"
               onClick={openLocationModal}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-label-sm sm:text-label-md text-on-surface transition-colors max-w-[120px] sm:max-w-[160px]"
+              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-label-sm sm:text-label-md text-on-surface transition-colors max-w-[92px] sm:max-w-[160px] min-w-0"
               title="Set or auto-fetch live location"
             >
               <span className="material-symbols-outlined text-primary text-[16px] shrink-0">
@@ -193,7 +213,7 @@ export function StudentLayout() {
               <div className="flex items-center gap-1.5">
                 <Link
                   to="/login"
-                  className="px-3 sm:px-4 py-2 rounded-lg bg-primary text-on-primary text-label-sm sm:text-label-md hover:bg-primary-container transition-colors shadow-sm"
+                  className="px-2.5 sm:px-4 py-2 rounded-lg bg-primary text-on-primary text-label-sm sm:text-label-md hover:bg-primary-container transition-colors shadow-sm whitespace-nowrap"
                 >
                   Sign In
                 </Link>
@@ -252,6 +272,21 @@ export function StudentLayout() {
               <span className="material-symbols-outlined text-[18px]">my_location</span>
               Auto-Fetch Live GPS Location
             </button>
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={async () => {
+                  setMobileMenuOpen(false);
+                  await installPrompt.prompt();
+                  await installPrompt.userChoice;
+                  setInstallPrompt(null);
+                }}
+                className="w-full px-3 py-2.5 rounded-xl bg-[#131829] text-white text-label-md flex items-center justify-center gap-2"
+              >
+                <span className="material-symbols-outlined text-[18px]">install_mobile</span>
+                Install Roomsplits App
+              </button>
+            )}
           </div>
         )}
       </header>
@@ -260,7 +295,7 @@ export function StudentLayout() {
         <Outlet />
       </main>
 
-      <footer className="bg-surface-container-low border-t border-outline-variant/40 mt-12 pb-20 lg:pb-0">
+      <footer className="bg-surface-container-low border-t border-outline-variant/40 mt-12 pb-24 lg:pb-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2.5">
