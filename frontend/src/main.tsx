@@ -11,6 +11,13 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   });
 }
 
+// Pre-warm backend immediately on app open when frontend is hosted separately (e.g. Vercel)
+if (import.meta.env.VITE_API_URL) {
+  fetch(`${import.meta.env.VITE_API_URL.replace(/\/$/, '')}/health`, { credentials: 'omit' }).catch(() => {
+    // Best-effort wake-up call
+  });
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />

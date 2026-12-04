@@ -32,7 +32,7 @@ const BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
 export const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
-  timeout: 25000,
+  timeout: 65000,
 });
 
 const TOKEN_KEY = 'roomsplits_access_token';
@@ -94,7 +94,7 @@ api.interceptors.response.use(
             .post<ApiResponse<{ accessToken: string }>>(
               `${BASE_URL}/auth/refresh`,
               {},
-              { withCredentials: true },
+              { withCredentials: true, timeout: 65000 },
             )
             .then((r) => {
               const next = r.data.data.accessToken;

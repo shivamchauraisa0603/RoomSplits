@@ -83,7 +83,9 @@ const logout = async (req, res, next) => {
     if (req.user && req.user._id) {
       await logoutService(req.user._id);
     }
-    res.clearCookie('refreshToken');
+    const clearOpts = getRefreshCookieOptions();
+    delete clearOpts.maxAge;
+    res.clearCookie('refreshToken', clearOpts);
     sendSuccess(res, { message: 'Logged out successfully' });
   } catch (err) {
     next(err);
