@@ -6,7 +6,7 @@ const { OwnerProfile } = require('../../models/OwnerProfile.model');
 const { Role } = require('../../constants/roles');
 const { AppError } = require('../../utils/appError.util');
 const { ErrorCode } = require('../../constants/errorCodes');
-const { storeOtp, verifyOtp, checkSendRateLimit, sendOtpSms } = require('../../utils/otp.util');
+const { storeOtp, verifyOtp, checkSendRateLimit, recordSendAttempt, sendOtpSms } = require('../../utils/otp.util');
 const { signAccessToken, signRefreshToken, verifyRefreshToken } = require('../../utils/jwt.util');
 const redis = require('../../config/redis');
 const { env } = require('../../config/env');
@@ -79,7 +79,9 @@ const sendOtpService = async (arg1, arg2) => {
 
     await checkSendRateLimit(normalizedEmail);
     const otp = await storeOtp(normalizedEmail);
-    return sendOtpSms(normalizedEmail, otp, normalizedEmail, { emailOnly: true });
+    const result = await sendOtpSms(normalizedEmail, otp, normalizedEmail, { emailOnly: true });
+    await recordSendAttempt(normalizedEmail);
+    return result;
   }
 
   if (mobile) {
@@ -108,7 +110,9 @@ const sendOtpService = async (arg1, arg2) => {
     await checkSendRateLimit(mobile);
     const otp = await storeOtp(mobile);
     // Drop OTP only on what was provided (SMS for mobile-only, or email if explicitly provided)
-    return sendOtpSms(mobile, otp, normalizedEmail);
+    const result = await sendOtpSms(mobile, otp, normalizedEmail);
+    await recordSendAttempt(mobile);
+    return result;
   }
 
   throw new AppError(

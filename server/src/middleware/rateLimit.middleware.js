@@ -18,10 +18,10 @@ const authRateLimit = rateLimit({
 
 const otpRateLimit = rateLimit({
   windowMs: 60 * 1000,
-  max: 3,
+  max: 6,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, error: { code: 'AUTH_OTP_RATE_LIMIT', message: 'OTP rate limit exceeded', statusCode: 429 } },
+  message: { success: false, error: { code: 'AUTH_OTP_RATE_LIMIT', message: 'Too many OTP requests. Please wait a minute.', statusCode: 429 } },
 });
 
 module.exports = { globalRateLimit, authRateLimit, otpRateLimit };

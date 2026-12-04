@@ -27,7 +27,7 @@ const env = {
   MSG91_TEMPLATE_ID: optional('MSG91_TEMPLATE_ID', ''),
   OTP_EXPIRY_SECONDS: parseInt(optional('OTP_EXPIRY_SECONDS', '300'), 10),
   OTP_MAX_ATTEMPTS: parseInt(optional('OTP_MAX_ATTEMPTS', '3'), 10),
-  OTP_MAX_SENDS_PER_HOUR: parseInt(optional('OTP_MAX_SENDS_PER_HOUR', '3'), 10),
+  OTP_MAX_SENDS_PER_HOUR: parseInt(optional('OTP_MAX_SENDS_PER_HOUR', '10'), 10),
   ALLOW_DEV_OTP: optional('ALLOW_DEV_OTP', 'false') === 'true',
 
   BREVO_API_KEY: optional('BREVO_API_KEY', ''),

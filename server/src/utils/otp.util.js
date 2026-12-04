@@ -76,16 +76,20 @@ const verifyOtp = async (mobile, otp) => {
   return true;
 };
 
-const checkSendRateLimit = async (mobile) => {
-  const key = `${OTP_SEND_COUNT_PREFIX}${mobile}`;
+const checkSendRateLimit = async (identifier) => {
+  const key = `${OTP_SEND_COUNT_PREFIX}${identifier}`;
   const count = parseInt((await redis.get(key)) || '0', 10);
   if (count >= env.OTP_MAX_SENDS_PER_HOUR) {
     throw new AppError(
-      'Too many OTP requests for this number. Please try again later.',
+      'Too many OTP requests for this account. Please try again later.',
       429,
       ErrorCode.AUTH_OTP_RATE_LIMIT,
     );
   }
+};
+
+const recordSendAttempt = async (identifier) => {
+  const key = `${OTP_SEND_COUNT_PREFIX}${identifier}`;
   const pipeline = redis.pipeline();
   pipeline.incr(key);
   pipeline.expire(key, 3600);
@@ -279,6 +283,7 @@ module.exports = {
   storeOtp,
   verifyOtp,
   checkSendRateLimit,
+  recordSendAttempt,
   sendOtpSms,
   getMailTransporter,
   verifyMailConnection,
