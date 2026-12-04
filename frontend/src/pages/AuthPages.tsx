@@ -17,6 +17,7 @@ export function AuthPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
@@ -49,7 +50,7 @@ export function AuthPage() {
       }
     }
 
-    setBusy(true);
+    setSendingOtp(true);
     try {
       const payload =
         authMethod === 'email'
@@ -70,7 +71,7 @@ export function AuthPage() {
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
-      setBusy(false);
+      setSendingOtp(false);
     }
   };
 
@@ -286,11 +287,11 @@ export function AuthPage() {
                   />
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={sendingOtp || busy}
                     onClick={handleSendOtp}
                     className="px-4 h-11 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary text-label-md transition-colors shrink-0 disabled:opacity-50"
                   >
-                    {otpSent ? 'Resend OTP' : 'Send OTP'}
+                    {sendingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
                   </button>
                 </div>
               </div>
@@ -310,11 +311,11 @@ export function AuthPage() {
                   />
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={sendingOtp || busy}
                     onClick={handleSendOtp}
                     className="px-4 h-11 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary text-label-md transition-colors shrink-0 disabled:opacity-50"
                   >
-                    {otpSent ? 'Resend OTP' : 'Send OTP'}
+                    {sendingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
                   </button>
                 </div>
               </div>

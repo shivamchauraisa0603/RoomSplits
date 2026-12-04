@@ -30,6 +30,7 @@ const env = {
   OTP_MAX_SENDS_PER_HOUR: parseInt(optional('OTP_MAX_SENDS_PER_HOUR', '3'), 10),
   ALLOW_DEV_OTP: optional('ALLOW_DEV_OTP', 'false') === 'true',
 
+  BREVO_API_KEY: optional('BREVO_API_KEY', ''),
   SMTP_HOST: optional('SMTP_HOST', 'smtp.gmail.com'),
   SMTP_PORT: parseInt(optional('SMTP_PORT', '587'), 10),
   SMTP_USER: optional('SMTP_USER', ''),

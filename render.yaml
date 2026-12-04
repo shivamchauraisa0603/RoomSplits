@@ -27,6 +27,8 @@ services:
         value: admin@roomsplits.com
       - key: ADMIN_INITIAL_PASSWORD
         sync: false
+      - key: BREVO_API_KEY
+        sync: false
       - key: SMTP_HOST
         value: smtp-relay.brevo.com
       - key: SMTP_PORT

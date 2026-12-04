@@ -11,6 +11,9 @@ const OTP_SEND_COUNT_PREFIX = 'otp:sends:';
 
 let mailTransporter = null;
 
+const getBrevoApiKey = () =>
+  env.BREVO_API_KEY || (env.SMTP_PASS && env.SMTP_PASS.startsWith('xkeysib-') ? env.SMTP_PASS : '');
+
 const getMailTransporter = () => {
   if (!env.SMTP_USER || !env.SMTP_PASS) return null;
   if (!mailTransporter) {
@@ -18,6 +21,9 @@ const getMailTransporter = () => {
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,
       secure: env.SMTP_PORT === 465,
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
       auth: {
         user: env.SMTP_USER,
         pass: env.SMTP_PASS,
@@ -26,6 +32,8 @@ const getMailTransporter = () => {
   }
   return mailTransporter;
 };
+
+const hasEmailDelivery = () => Boolean(getBrevoApiKey() || getMailTransporter());
 
 const generateOtp = () => Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -92,9 +100,13 @@ const maskEmail = (email) => {
 };
 
 const verifyMailConnection = async () => {
+  if (getBrevoApiKey()) {
+    logger.info('✅ Email OTP ready via Brevo HTTPS API (port 443)');
+    return true;
+  }
   const transporter = getMailTransporter();
   if (!transporter) {
-    logger.info('ℹ️ Email OTP SMTP not configured (dev OTP mode active)');
+    logger.info('ℹ️ Email OTP provider not configured (dev OTP mode active)');
     return false;
   }
   try {
@@ -120,20 +132,25 @@ const formatFromAddress = (raw) => {
   return val;
 };
 
+const parseSenderParts = (raw) => {
+  const formatted = formatFromAddress(raw);
+  const angle = formatted.match(/^(.+?)\s*<([^>]+)>$/);
+  if (angle) {
+    return { name: angle[1].trim().replace(/^["']|["']$/g, ''), email: angle[2].trim() };
+  }
+  return { name: 'Roomsplits', email: formatted.trim() };
+};
+
 const sendOtpEmail = async (email, otp) => {
+  const brevoKey = getBrevoApiKey();
   const transporter = getMailTransporter();
-  if (!transporter) {
+  if (!brevoKey && !transporter) {
     throw new AppError('Email OTP service is not configured', 503, ErrorCode.INTERNAL_ERROR);
   }
   const expiryMins = Math.ceil(env.OTP_EXPIRY_SECONDS / 60);
-  const from = formatFromAddress(env.SMTP_FROM);
-  try {
-    await transporter.sendMail({
-      from,
-      to: email,
-      subject: `${otp} is your Roomsplits verification code`,
-      text: `Your Roomsplits 6-digit verification code is ${otp}. It is valid for ${expiryMins} minutes. Do not share this code with anyone.`,
-      html: `
+  const subject = `${otp} is your Roomsplits verification code`;
+  const text = `Your Roomsplits 6-digit verification code is ${otp}. It is valid for ${expiryMins} minutes. Do not share this code with anyone.`;
+  const html = `
         <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e2e7ff; border-radius: 12px; background: #faf8ff; color: #131b2e;">
           <h2 style="margin: 0 0 8px; color: #0037b0;">Roomsplits Verification</h2>
           <p style="margin: 0 0 20px; color: #434655; font-size: 14px;">Use this 6-digit code to verify your account. It expires in ${expiryMins} minutes.</p>
@@ -142,12 +159,57 @@ const sendOtpEmail = async (email, otp) => {
           </div>
           <p style="margin: 20px 0 0; font-size: 12px; color: #747686;">If you did not request this code, you can safely ignore this email.</p>
         </div>
-      `,
+      `;
+
+  if (brevoKey) {
+    const sender = parseSenderParts(env.SMTP_FROM);
+    try {
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'api-key': brevoKey,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          sender,
+          to: [{ email }],
+          subject,
+          textContent: text,
+          htmlContent: html,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) {
+        const errBody = await response.text().catch(() => '');
+        logger.error(`Brevo HTTPS API error (${response.status}): ${errBody}`);
+        throw new Error(`Brevo API returned ${response.status}`);
+      }
+      logger.info(`OTP email sent via Brevo HTTPS API to ${maskEmail(email)}`);
+      return;
+    } catch (err) {
+      logger.error(`Failed to send OTP via Brevo HTTPS API to ${maskEmail(email)}: ${err.message}`);
+      throw new AppError(
+        'Could not deliver OTP email right now. Check BREVO_API_KEY and verified sender email.',
+        502,
+        ErrorCode.INTERNAL_ERROR,
+      );
+    }
+  }
+
+  const from = formatFromAddress(env.SMTP_FROM);
+  try {
+    await transporter.sendMail({
+      from,
+      to: email,
+      subject,
+      text,
+      html,
     });
   } catch (err) {
     logger.error(`Failed to send OTP email to ${maskEmail(email)}: ${err.message}`);
     throw new AppError(
-      'Could not deliver OTP email right now. Please verify SMTP credentials or try again.',
+      'Could not deliver OTP email right now. Please verify email settings or try again.',
       502,
       ErrorCode.INTERNAL_ERROR,
     );
@@ -188,7 +250,7 @@ const sendOtpSms = async (identifier, otp, email, options = {}) => {
     return { sentVia: 'sms' };
   }
 
-  if (email && getMailTransporter()) {
+  if (email && hasEmailDelivery()) {
     await sendOtpEmail(email, otp);
     return { sentVia: 'email', maskedEmail: maskEmail(email) };
   }
@@ -198,7 +260,7 @@ const sendOtpSms = async (identifier, otp, email, options = {}) => {
     return { sentVia: 'dev', devOtp: otp };
   }
 
-  if (getMailTransporter() && !email) {
+  if (hasEmailDelivery() && !email) {
     throw new AppError(
       'Please enter your email address to receive the verification OTP',
       422,

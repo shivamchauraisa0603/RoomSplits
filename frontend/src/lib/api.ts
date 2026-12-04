@@ -32,6 +32,7 @@ const BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
 export const api = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
+  timeout: 25000,
 });
 
 const TOKEN_KEY = 'roomsplits_access_token';
@@ -126,6 +127,9 @@ export function extractErrorMessage(err: unknown, fallback = 'Something went wro
   if (axios.isAxiosError(err)) {
     const msg = err.response?.data?.error?.message || err.response?.data?.message;
     if (msg) return String(msg);
+    if (err.code === 'ECONNABORTED') {
+      return 'Request timed out. The server may be waking up — please try again.';
+    }
   }
   if (err instanceof Error) return err.message;
   return fallback;
