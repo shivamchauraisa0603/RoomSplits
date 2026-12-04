@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertBanner, EmptyState, formatINR } from '../../components/Common';
 import { useAuth } from '../../context/AuthContext';
@@ -43,6 +43,18 @@ export function ExplorePage() {
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const prevLocationKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const locKey = location ? `${location.lat}:${location.lng}:${location.label}` : null;
+    if (locKey && locKey !== prevLocationKeyRef.current) {
+      const detectedCity = location?.city || location?.label || '';
+      if (detectedCity && !searchParams.get('city')) {
+        setCity(detectedCity);
+      }
+    }
+    prevLocationKeyRef.current = locKey;
+  }, [location, searchParams]);
 
   const fetchListings = useCallback(async () => {
     setLoading(true);
@@ -162,23 +174,31 @@ export function ExplorePage() {
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 lg:gap-4 items-end">
               <div className="lg:col-span-3 flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
                     <span className="material-symbols-outlined text-[14px] text-primary">location_on</span>
-                    City / Campus Area
+                    City / Campus
                   </label>
                   <button
                     type="button"
                     onClick={async () => {
                       if (location) {
-                        setNearMe((v) => !v);
+                        const nextNearMe = !nearMe;
+                        setNearMe(nextNearMe);
+                        if (nextNearMe && !city.trim()) {
+                          setCity(location.city || location.label || '');
+                        }
                       } else {
                         const detected = await detectLiveLocation();
-                        if (detected) setNearMe(true);
-                        else openLocationModal();
+                        if (detected) {
+                          setCity(detected.city || detected.label || '');
+                          setNearMe(true);
+                        } else {
+                          openLocationModal();
+                        }
                       }
                     }}
-                    className={`text-label-sm font-bold flex items-center gap-1 ${
+                    className={`text-label-sm font-bold flex items-center gap-1 whitespace-nowrap shrink-0 ${
                       nearMe && location ? 'text-tertiary' : 'text-primary hover:underline'
                     }`}
                   >
@@ -337,7 +357,7 @@ export function ExplorePage() {
       </section>
 
       {/* Curated Accommodations Grid */}
-      <section className="w-full py-12 px-4 lg:px-10 bg-surface">
+      <section className="w-full py-12 px-4 lg:px-10">
         <div className="max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
@@ -400,6 +420,7 @@ export function ExplorePage() {
                   type="button"
                   onClick={() => {
                     setNearMe(false);
+                    setCity('');
                     clearLocation();
                   }}
                   className="px-2.5 py-1.5 rounded-lg text-label-sm text-outline hover:text-error"
@@ -422,12 +443,32 @@ export function ExplorePage() {
               title="No matching accommodations found"
               description="Try widening your rent filter, clearing city/locality filters, or list a verified property from the Host Portal."
               action={
-                <Link
-                  to="/owner/properties"
-                  className="px-4 py-2 rounded-lg bg-primary text-on-primary text-label-md"
-                >
-                  Open Host Hub
-                </Link>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  {(city || nearMe || q || type || gender || selectedAmenities.length > 0 || verifiedOnly) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCity('');
+                        setQ('');
+                        setType('');
+                        setGender('');
+                        setNearMe(false);
+                        setSelectedAmenities([]);
+                        setVerifiedOnly(false);
+                        setSearchParams({}, { replace: true });
+                      }}
+                      className="px-4 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-on-surface text-label-md"
+                    >
+                      Show All Cities
+                    </button>
+                  )}
+                  <Link
+                    to="/owner/properties"
+                    className="px-4 py-2 rounded-lg bg-primary text-on-primary text-label-md"
+                  >
+                    Open Host Hub
+                  </Link>
+                </div>
               }
             />
           ) : (
