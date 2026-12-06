@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertBanner, EmptyState, formatINR } from '../../components/Common';
+import { SeoHead } from '../../components/SeoHead';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, propertiesApi } from '../../lib/api';
 import type { Property } from '../../types/api';
@@ -35,6 +36,11 @@ export function ComparePage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 lg:px-10 py-8 space-y-8">
+      <SeoHead
+        title="Compare Verified Student PGs & Hostels Side-by-Side | Roomsplits"
+        description="Compare monthly rent, security deposit, rules, ratings, and amenities across up to 4 verified PGs and hostels on Roomsplits."
+        canonicalPath="/compare"
+      />
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span className="text-label-sm text-primary uppercase tracking-widest">Side-by-Side Matrix</span>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertBanner } from '../components/Common';
 import { RoomsplitsKeyMark, RoomsplitsLogo } from '../components/RoomsplitsLogo';
+import { SeoHead } from '../components/SeoHead';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
 import { authApi, extractErrorMessage } from '../lib/api';
@@ -102,6 +103,7 @@ export function AuthPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
+      <SeoHead title="Sign In or Register | Roomsplits" canonicalPath="/login" noIndex />
       <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden bg-surface-container-lowest border border-outline-variant/40 shadow-xl">
         {/* Left white-theme trust panel */}
         <div className="lg:col-span-5 bg-surface-container-low p-6 sm:p-8 flex flex-col justify-between gap-6 border-b lg:border-b-0 lg:border-r border-outline-variant/40">
@@ -411,6 +413,7 @@ export function AdminLoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-clip">
+      <SeoHead title="Governance Console Login | Roomsplits" canonicalPath="/admin/login" noIndex />
       {/* Matching White Header */}
       <header className="sticky top-0 z-40 h-16 sm:h-20 border-b border-outline-variant/40 bg-surface-container-lowest/90 backdrop-blur-xl px-2.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-3 pt-safe">
         <div className="flex items-center gap-2 min-w-0">

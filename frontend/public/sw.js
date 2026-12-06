@@ -41,8 +41,14 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache authenticated API calls, payment verification, or private uploads
-  if (url.pathname.startsWith('/api') || url.pathname.startsWith('/uploads') || url.pathname === '/sw.js') {
+  // Never cache authenticated API calls, payment verification, private uploads, or SEO crawlers
+  if (
+    url.pathname.startsWith('/api') ||
+    url.pathname.startsWith('/uploads') ||
+    url.pathname === '/sw.js' ||
+    url.pathname === '/sitemap.xml' ||
+    url.pathname === '/robots.txt'
+  ) {
     return;
   }
 

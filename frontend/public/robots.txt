@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /properties/
+Allow: /compare
+Allow: /support
+
+Disallow: /admin
+Disallow: /owner
+Disallow: /login
+Disallow: /booking
+Disallow: /tenancy
+Disallow: /visits
+Disallow: /api/
+
+Sitemap: https://roomsplits.in/sitemap.xml

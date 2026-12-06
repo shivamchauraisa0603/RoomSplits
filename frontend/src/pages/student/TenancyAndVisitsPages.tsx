@@ -9,6 +9,7 @@ import {
   formatINR,
   openRazorpayCheckout,
 } from '../../components/Common';
+import { SeoHead } from '../../components/SeoHead';
 import { useAuth } from '../../context/AuthContext';
 import { useLocationContext } from '../../context/LocationContext';
 import {
@@ -114,6 +115,7 @@ export function VisitsPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 lg:px-10 py-8 space-y-6">
+      <SeoHead title="My Scheduled ₹9 Visits | Roomsplits" canonicalPath="/visits" noIndex />
       <div className="flex items-center justify-between">
         <div>
           <span className="text-label-sm text-secondary uppercase tracking-widest">₹9 Anti-Scam Inspection</span>
@@ -385,6 +387,7 @@ export function TenancyPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 lg:px-10 py-8 space-y-8">
+      <SeoHead title="My Tenancy & Deposit Escrow Vault | Roomsplits" canonicalPath="/tenancy" noIndex />
       <div>
         <span className="text-label-sm text-primary uppercase tracking-widest">Escrow Custody &amp; Evidence Vault</span>
         <h1 className="text-headline-lg text-on-surface mt-1">Tenancy Stay Tracker &amp; Inspection Evidence Vault</h1>
@@ -754,6 +757,11 @@ export function SupportPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 lg:px-10 py-8 space-y-8">
+      <SeoHead
+        title="Student Helpdesk & Escrow Support | Roomsplits"
+        description="Get help with ₹9 PG visits, hostel bookings, security deposit escrow refunds, and tenant profile settings on Roomsplits."
+        canonicalPath="/support"
+      />
       <div>
         <span className="text-label-sm text-primary uppercase tracking-widest">Helpdesk &amp; Account</span>
         <h1 className="text-headline-lg text-on-surface mt-1">Support Center &amp; Profile</h1>

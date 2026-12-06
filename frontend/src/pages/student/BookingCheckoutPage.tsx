@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertBanner, formatINR, openRazorpayCheckout } from '../../components/Common';
+import { SeoHead } from '../../components/SeoHead';
 import { useAuth } from '../../context/AuthContext';
 import { bookingsApi, extractErrorMessage, paymentsApi, propertiesApi } from '../../lib/api';
 import type { Booking, Property } from '../../types/api';
@@ -111,6 +112,7 @@ export function BookingCheckoutPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 lg:px-10 py-8 space-y-6">
+      <SeoHead title="Escrow Lease Checkout | Roomsplits" canonicalPath={`/booking/${property._id}`} noIndex />
       <div>
         <Link to={`/properties/${property._id}`} className="text-label-md text-primary hover:underline flex items-center gap-1 mb-2">
           <span className="material-symbols-outlined text-[16px]">arrow_back</span>

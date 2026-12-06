@@ -24,6 +24,7 @@ const inspectionRoutes = require('./modules/inspections/inspections.routes');
 const reviewRoutes = require('./modules/reviews/reviews.routes');
 const supportRoutes = require('./modules/support/support.routes');
 const adminRoutes = require('./modules/admin/admin.routes');
+const { seoRouter, sitemapHandler } = require('./modules/seo/seo.routes');
 
 const app = express();
 
@@ -84,7 +85,9 @@ app.get('/api/v1/health', (_req, res) => {
   res.json({ success: true, data: { status: 'ok', timestamp: new Date().toISOString() } });
 });
 
-// ─── API Routes ───────────────────────────────────────────────────────────────
+// ─── API Routes & Dynamic SEO Endpoints ───────────────────────────────────────
+app.get('/sitemap.xml', sitemapHandler);
+app.use('/api/v1/seo', seoRouter);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/owners', ownerRoutes);

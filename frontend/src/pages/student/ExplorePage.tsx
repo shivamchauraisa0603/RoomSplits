@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertBanner, EmptyState, formatINR } from '../../components/Common';
+import { SeoHead } from '../../components/SeoHead';
 import { useAuth } from '../../context/AuthContext';
 import { useLocationContext } from '../../context/LocationContext';
 import { extractErrorMessage, propertiesApi, usersApi } from '../../lib/api';
@@ -154,8 +155,34 @@ export function ExplorePage() {
     void fetchListings();
   };
 
+  const seoCity = city.trim();
+  const seoTitle = seoCity
+    ? `Verified Student PGs & Hostels in ${seoCity} | Zero Brokerage — Roomsplits`
+    : 'Roomsplits — Verified Student PGs & Hostels Near Campus | Zero Brokerage';
+  const seoDescription = seoCity
+    ? `Find verified boys, girls & co-ed PGs and hostels in ${seoCity} with zero brokerage, ₹9 in-person inspections, and escrow deposit protection.`
+    : 'Discover verified student PGs & hostels across India with zero brokerage. Book ₹9 in-person inspections, compare transparent rents, and protect security deposits with escrow.';
+  const seoCanonical = seoCity ? `/?city=${encodeURIComponent(seoCity)}` : '/';
+  const exploreJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: seoTitle,
+    itemListElement: properties.slice(0, 12).map((p, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      url: `https://roomsplits.in/properties/${p._id}`,
+      name: `${p.name} — ${p.locality}, ${p.city}`,
+    })),
+  };
+
   return (
     <div className="flex flex-col w-full">
+      <SeoHead
+        title={seoTitle}
+        description={seoDescription}
+        canonicalPath={seoCanonical}
+        jsonLd={properties.length > 0 ? exploreJsonLd : null}
+      />
       {/* Hero Section */}
       <section className="relative w-full bg-gradient-to-b from-surface-container-low/75 via-surface-container-low/50 to-transparent px-4 lg:px-10 pt-10 pb-16">
         <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
@@ -506,7 +533,13 @@ export function ExplorePage() {
                   >
                     <div className="relative h-48 bg-surface-container flex items-center justify-center overflow-hidden">
                       {coverImg ? (
-                        <img src={coverImg} alt={prop.name} className="w-full h-full object-cover" />
+                        <img
+                          src={coverImg}
+                          alt={`${prop.name} — ${prop.type === 'hostel' ? 'Hostel' : 'PG'} in ${prop.locality}, ${prop.city}`}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
                         <div className="flex flex-col items-center text-outline gap-1">
                           <span className="material-symbols-outlined text-[42px]">apartment</span>

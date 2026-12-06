@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { RoomsplitsLogo } from '../components/RoomsplitsLogo';
+import { SeoHead } from '../components/SeoHead';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
 
@@ -16,6 +17,7 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-clip">
+      <SeoHead title="Governance & Trust Console | Roomsplits" canonicalPath="/admin" noIndex />
       <header className="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-outline-variant/40 pt-safe">
         {/* Top Row: Brand + Location on left, Status & Actions on right */}
         <div className="h-16 max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-3">

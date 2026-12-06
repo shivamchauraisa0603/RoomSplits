@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AlertBanner, formatDate, formatINR, openRazorpayCheckout } from '../../components/Common';
+import { SeoHead } from '../../components/SeoHead';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage, propertiesApi, reviewsApi, visitsApi } from '../../lib/api';
 import type { Property, Review, VisitSlot } from '../../types/api';
@@ -94,9 +95,78 @@ export function PropertyDetailPage() {
   }
 
   const isCompared = compareIds.includes(property._id);
+  const minRent = property.rooms.length ? Math.min(...property.rooms.map((r) => r.rent)) : 0;
+  const maxRent = property.rooms.length ? Math.max(...property.rooms.map((r) => r.rent)) : 0;
+  const genderLabel = property.gender === 'male' ? 'Boys' : property.gender === 'female' ? 'Girls' : 'Co-ed';
+  const typeLabel = property.type === 'hostel' ? 'Hostel' : 'PG';
+  const seoTitle = `${property.name} in ${property.locality}, ${property.city}${minRent ? ` — From ₹${minRent}/mo` : ''} | Roomsplits`;
+  const seoDesc =
+    property.description && property.description.trim().length > 20
+      ? `${property.description.trim().slice(0, 145)} Book ₹9 verified tour on Roomsplits.`
+      : `${genderLabel} ${typeLabel} in ${property.locality}, ${property.city}. Starting ₹${minRent}/month with zero brokerage, ₹9 inspection, and escrow deposit custody.`;
+  const propertyJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Hostel',
+        name: property.name,
+        description: seoDesc,
+        url: `https://roomsplits.in/properties/${property._id}`,
+        image: property.photoUrls?.[0]?.url || 'https://roomsplits.in/og-image.png',
+        priceRange: minRent ? `₹${minRent} - ₹${maxRent || minRent}/month` : undefined,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: property.address,
+          addressLocality: property.locality,
+          addressRegion: property.city,
+          postalCode: property.pincode,
+          addressCountry: 'IN',
+        },
+        ...(property.location?.coordinates?.length === 2
+          ? {
+              geo: {
+                '@type': 'GeoCoordinates',
+                latitude: property.location.coordinates[1],
+                longitude: property.location.coordinates[0],
+              },
+            }
+          : {}),
+        ...(property.reviewCount > 0 && property.rating > 0
+          ? {
+              aggregateRating: {
+                '@type': 'AggregateRating',
+                ratingValue: Number(property.rating.toFixed(1)),
+                reviewCount: property.reviewCount,
+              },
+            }
+          : {}),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Explore PGs', item: 'https://roomsplits.in/' },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: property.city,
+            item: `https://roomsplits.in/?city=${encodeURIComponent(property.city)}`,
+          },
+          { '@type': 'ListItem', position: 3, name: property.name, item: `https://roomsplits.in/properties/${property._id}` },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 lg:px-10 py-8 space-y-8">
+      <SeoHead
+        title={seoTitle}
+        description={seoDesc}
+        canonicalPath={`/properties/${property._id}`}
+        ogImage={property.photoUrls?.[0]?.url || 'https://roomsplits.in/og-image.png'}
+        ogType="article"
+        jsonLd={propertyJsonLd}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link to="/" className="text-label-md text-primary hover:underline flex items-center gap-1 mb-2">
@@ -138,7 +208,13 @@ export function PropertyDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {property.photoUrls.slice(0, 3).map((ph, idx) => (
             <div key={ph.publicId} className={`rounded-xl overflow-hidden bg-surface-container ${idx === 0 ? 'md:col-span-2 h-72' : 'h-72'}`}>
-              <img src={ph.url} alt={`${property.name} ${idx + 1}`} className="w-full h-full object-cover" />
+              <img
+                src={ph.url}
+                alt={`${property.name} — ${property.locality}, ${property.city} photo ${idx + 1}`}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
             </div>
           ))}
         </div>
