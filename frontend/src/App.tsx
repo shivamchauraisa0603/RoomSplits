@@ -8,6 +8,7 @@ import { AdminLayout } from './layouts/AdminLayout';
 import { OwnerLayout } from './layouts/OwnerLayout';
 import { StudentLayout } from './layouts/StudentLayout';
 import { AdminLoginPage, AuthPage } from './pages/AuthPages';
+import { PrivacyPolicyPage, TermsPage } from './pages/LegalPages';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import {
   AdminAuditSettingsPage,
@@ -47,6 +48,8 @@ export default function App() {
               <Route path="/booking/:propertyId" element={<BookingCheckoutPage />} />
               <Route path="/tenancy" element={<TenancyPage />} />
               <Route path="/support" element={<SupportPage />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
               <Route path="/login" element={<AuthPage />} />
             </Route>
 

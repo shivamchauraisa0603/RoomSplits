@@ -3,6 +3,8 @@ Allow: /
 Allow: /properties/
 Allow: /compare
 Allow: /support
+Allow: /privacy-policy
+Allow: /terms
 
 Disallow: /admin
 Disallow: /owner

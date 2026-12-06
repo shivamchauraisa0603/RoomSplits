@@ -77,6 +77,8 @@ const sitemapHandler = async (_req, res, next) => {
       { loc: `${SITE_URL}/`, changefreq: 'daily', priority: '1.0' },
       { loc: `${SITE_URL}/compare`, changefreq: 'weekly', priority: '0.7' },
       { loc: `${SITE_URL}/support`, changefreq: 'monthly', priority: '0.6' },
+      { loc: `${SITE_URL}/privacy-policy`, changefreq: 'monthly', priority: '0.5' },
+      { loc: `${SITE_URL}/terms`, changefreq: 'monthly', priority: '0.5' },
       ...cities.map((city) => ({
         loc: `${SITE_URL}/?city=${encodeURIComponent(city)}`,
         changefreq: 'daily',

@@ -309,6 +309,8 @@ export function StudentLayout() {
             <Link to="/" className="hover:text-primary">Explore PGs</Link>
             <Link to="/compare" className="hover:text-primary">Compare</Link>
             <Link to="/owner" className="hover:text-primary">Host Hub</Link>
+            <Link to="/privacy-policy" className="hover:text-primary">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-primary">Terms &amp; Refunds</Link>
             <Link to="/admin/login" className="hover:text-primary">Governance Console</Link>
           </div>
         </div>

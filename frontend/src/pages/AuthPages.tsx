@@ -343,6 +343,17 @@ export function AuthPage() {
             >
               {busy ? 'Verifying...' : mode === 'login' ? 'Verify OTP & Sign In' : 'Create Account'}
             </button>
+            <p className="text-body-sm text-on-surface-variant text-center">
+              By continuing, you agree to our{' '}
+              <Link to="/privacy-policy" className="text-primary font-semibold hover:underline">
+                Privacy Policy
+              </Link>{' '}
+              and{' '}
+              <Link to="/terms" className="text-primary font-semibold hover:underline">
+                Terms &amp; Refund Policy
+              </Link>
+              .
+            </p>
           </form>
 
           <div className="p-3 rounded-xl bg-surface-container-low text-body-sm text-on-surface-variant flex flex-wrap items-center justify-between gap-2">
