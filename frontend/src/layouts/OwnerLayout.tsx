@@ -17,12 +17,18 @@ export function OwnerLayout() {
 
   return (
     <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-clip">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-on-primary focus:text-label-md focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <SeoHead title="Owner Host Hub | Roomsplits" canonicalPath="/owner" noIndex />
       <header className="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-outline-variant/40 pt-safe">
         {/* Top Row: Brand + Location on left, Actions on right */}
         <div className="h-16 max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-10 flex items-center justify-between gap-1.5 sm:gap-3">
           <div className="flex items-center gap-1.5 sm:gap-4 min-w-0">
-            <Link to="/owner" className="shrink-0">
+            <Link to="/owner" className="shrink-0" aria-label="Roomsplits Owner Host Hub">
               <RoomsplitsLogo badgeText="Host Hub" subtitle="Owner & Property Portal" />
             </Link>
 
@@ -31,8 +37,9 @@ export function OwnerLayout() {
               onClick={openLocationModal}
               className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-label-sm text-on-surface max-w-[84px] sm:max-w-[200px] min-w-0"
               title="Set or auto-fetch live location"
+              aria-label={location ? `Current location: ${location.label}. Change location` : 'Set or auto-fetch live location'}
             >
-              <span className="material-symbols-outlined text-primary text-[15px] shrink-0">my_location</span>
+              <span className="material-symbols-outlined text-primary text-[15px] shrink-0" aria-hidden="true">my_location</span>
               <span className="truncate">{location ? location.label : 'Location'}</span>
             </button>
           </div>
@@ -43,7 +50,7 @@ export function OwnerLayout() {
               aria-label="Add Property"
               className="h-8 sm:h-9 px-2 sm:px-3.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-label-sm sm:text-label-md flex items-center gap-1 transition-colors shadow-sm whitespace-nowrap"
             >
-              <span className="material-symbols-outlined text-[18px]">add</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
               <span className="hidden sm:inline">Add Property</span>
             </Link>
             <Link
@@ -112,7 +119,7 @@ export function OwnerLayout() {
         </nav>
       </header>
 
-      <main className="w-full pt-[106px] sm:pt-[112px] flex-1 pb-safe">
+      <main id="main-content" className="w-full pt-[106px] sm:pt-[112px] flex-1 pb-safe">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
           <Outlet />
         </div>

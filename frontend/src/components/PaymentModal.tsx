@@ -68,6 +68,7 @@ export function PaymentModal() {
       className="fixed inset-0 z-[110] bg-on-surface/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="payment-modal-title"
     >
       <form
         onSubmit={handleConfirm}
@@ -76,7 +77,7 @@ export function PaymentModal() {
         <div className="bg-primary text-on-primary p-5 flex items-center justify-between">
           <div>
             <span className="text-label-sm uppercase tracking-wider opacity-80">Roomsplits Checkout</span>
-            <h2 className="text-headline-sm font-bold mt-0.5">{checkout.title}</h2>
+            <h2 id="payment-modal-title" className="text-headline-sm font-bold mt-0.5">{checkout.title}</h2>
             <p className="text-body-sm opacity-90">{checkout.description}</p>
           </div>
           <div className="text-right shrink-0">
@@ -89,7 +90,7 @@ export function PaymentModal() {
 
         <div className="p-5 space-y-4">
           <div className="rounded-xl bg-tertiary-fixed/40 border border-tertiary/20 p-3 text-body-sm text-on-tertiary-fixed flex items-start gap-2">
-            <span className="material-symbols-outlined text-[18px] shrink-0">verified_user</span>
+            <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">verified_user</span>
             <span>
               {checkout.payment.type === 'visit_fee'
                 ? 'Your ₹9 visit request is only sent to the property owner after this payment succeeds. 100% refundable if the owner cancels.'
@@ -98,8 +99,10 @@ export function PaymentModal() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-label-sm uppercase text-on-surface-variant block">Select Payment Method</label>
-            <div className="grid grid-cols-3 gap-2">
+            <span id="payment-method-label" className="text-label-sm uppercase text-on-surface-variant block">
+              Select Payment Method
+            </span>
+            <div role="group" aria-labelledby="payment-method-label" className="grid grid-cols-3 gap-2">
               {([
                 { id: 'upi', label: 'UPI / QR', icon: 'qr_code_2' },
                 { id: 'card', label: 'Card', icon: 'credit_card' },
@@ -108,6 +111,7 @@ export function PaymentModal() {
                 <button
                   key={m.id}
                   type="button"
+                  aria-pressed={method === m.id}
                   onClick={() => setMethod(m.id)}
                   className={`py-2.5 px-2 rounded-xl border text-label-sm flex flex-col items-center gap-1 transition-colors ${
                     method === m.id
@@ -115,7 +119,7 @@ export function PaymentModal() {
                       : 'border-outline-variant/50 bg-surface-container-low text-on-surface-variant'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[20px]">{m.icon}</span>
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">{m.icon}</span>
                   <span>{m.label}</span>
                 </button>
               ))}
@@ -124,8 +128,11 @@ export function PaymentModal() {
 
           {method === 'upi' && (
             <div>
-              <label className="text-label-sm uppercase text-on-surface-variant block mb-1">UPI ID</label>
+              <label htmlFor="payment-upi-id" className="text-label-sm uppercase text-on-surface-variant block mb-1">
+                UPI ID
+              </label>
               <input
+                id="payment-upi-id"
                 required
                 value={upiId}
                 onChange={(e) => setUpiId(e.target.value)}

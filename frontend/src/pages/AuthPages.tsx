@@ -121,14 +121,14 @@ export function AuthPage() {
 
             <div className="space-y-3 pt-2">
               <div className="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30 flex items-start gap-3">
-                <span className="material-symbols-outlined text-secondary-container text-[20px]">calendar_month</span>
+                <span className="material-symbols-outlined text-secondary-container text-[20px]" aria-hidden="true">calendar_month</span>
                 <div>
                   <p className="text-label-lg text-on-surface">₹9 Anti-Scam Visit Shield</p>
                   <p className="text-body-sm text-on-surface-variant">Guaranteed walkthrough slots with instant refund protection.</p>
                 </div>
               </div>
               <div className="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30 flex items-start gap-3">
-                <span className="material-symbols-outlined text-tertiary text-[20px]">shield_lock</span>
+                <span className="material-symbols-outlined text-tertiary text-[20px]" aria-hidden="true">shield_lock</span>
                 <div>
                   <p className="text-label-lg text-on-surface">Escrow Deposit Custody</p>
                   <p className="text-body-sm text-on-surface-variant">Co-signed move-in checklists &amp; fair dispute arbitration.</p>
@@ -143,7 +143,7 @@ export function AuthPage() {
             className="w-full p-3 rounded-xl bg-surface-container-lowest border border-outline-variant/50 hover:border-primary/50 text-left flex items-center justify-between gap-2 transition-colors"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="material-symbols-outlined text-primary text-[18px]">my_location</span>
+              <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">my_location</span>
               <span className="text-body-sm text-on-surface truncate">
                 {location ? `Location: ${location.label}` : 'Auto-fetch live location'}
               </span>
@@ -163,14 +163,15 @@ export function AuthPage() {
                 {mode === 'login' ? 'Sign in to Roomsplits' : 'Create your Roomsplits account'}
               </h2>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[22px]">login</span>
+            <div className="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">login</span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-surface-container-low">
             <button
               type="button"
+              aria-pressed={mode === 'login'}
               onClick={() => {
                 setMode('login');
                 resetOtpState();
@@ -183,6 +184,7 @@ export function AuthPage() {
             </button>
             <button
               type="button"
+              aria-pressed={mode === 'register'}
               onClick={() => {
                 setMode('register');
                 resetOtpState();
@@ -202,12 +204,15 @@ export function AuthPage() {
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">Account Type</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <span id="auth-account-type-label" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+                    Account Type
+                  </span>
+                  <div role="group" aria-labelledby="auth-account-type-label" className="grid grid-cols-2 gap-2">
                     {(['student', 'owner'] as const).map((r) => (
                       <button
                         key={r}
                         type="button"
+                        aria-pressed={role === r}
                         onClick={() => setRole(r)}
                         className={`min-h-[44px] py-2.5 px-3 rounded-xl border text-label-md capitalize transition-all ${
                           role === r
@@ -222,8 +227,11 @@ export function AuthPage() {
                 </div>
 
                 <div>
-                  <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">Full Name</label>
+                  <label htmlFor="auth-full-name" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+                    Full Name
+                  </label>
                   <input
+                    id="auth-full-name"
                     required
                     minLength={2}
                     value={name}
@@ -236,12 +244,13 @@ export function AuthPage() {
             )}
 
             <div>
-              <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+              <span id="auth-method-label" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
                 {mode === 'login' ? 'Sign In With (Student & Owner)' : 'Verify With (Choose Email or Mobile)'}
-              </label>
-              <div className="grid grid-cols-2 gap-2">
+              </span>
+              <div role="group" aria-labelledby="auth-method-label" className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
+                  aria-pressed={authMethod === 'email'}
                   onClick={() => {
                     setAuthMethod('email');
                     resetOtpState();
@@ -252,11 +261,12 @@ export function AuthPage() {
                       : 'border-outline-variant/50 bg-surface-container-low text-on-surface-variant'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[18px]">mail</span>
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
                   <span>Email OTP</span>
                 </button>
                 <button
                   type="button"
+                  aria-pressed={authMethod === 'mobile'}
                   onClick={() => {
                     setAuthMethod('mobile');
                     resetOtpState();
@@ -267,7 +277,7 @@ export function AuthPage() {
                       : 'border-outline-variant/50 bg-surface-container-low text-on-surface-variant'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[18px]">smartphone</span>
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">smartphone</span>
                   <span>Mobile OTP</span>
                 </button>
               </div>
@@ -275,11 +285,12 @@ export function AuthPage() {
 
             {authMethod === 'email' ? (
               <div>
-                <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+                <label htmlFor="auth-email" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
                   {mode === 'login' ? 'Registered Email Address' : 'Email Address (OTP sent here)'}
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
+                    id="auth-email"
                     required
                     type="email"
                     value={email}
@@ -299,11 +310,12 @@ export function AuthPage() {
               </div>
             ) : (
               <div>
-                <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+                <label htmlFor="auth-mobile" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
                   {mode === 'login' ? 'Registered Mobile Number' : '10-Digit Mobile Number (OTP sent here)'}
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
+                    id="auth-mobile"
                     required
                     inputMode="numeric"
                     value={mobile}
@@ -324,8 +336,11 @@ export function AuthPage() {
             )}
 
             <div>
-              <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">6-Digit OTP</label>
+              <label htmlFor="auth-otp" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+                6-Digit OTP
+              </label>
               <input
+                id="auth-otp"
                 required
                 inputMode="numeric"
                 maxLength={6}
@@ -509,12 +524,13 @@ export function AdminLoginPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+                <label htmlFor="admin-email" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
                   Official Admin Email
                 </label>
                 <div className="flex items-center bg-surface-container-low border border-outline-variant/50 rounded-lg px-3.5 h-11 focus-within:border-primary">
-                  <span className="material-symbols-outlined text-outline text-[20px] mr-2.5">badge</span>
+                  <span className="material-symbols-outlined text-outline text-[20px] mr-2.5" aria-hidden="true">badge</span>
                   <input
+                    id="admin-email"
                     type="email"
                     required
                     value={email}
@@ -526,12 +542,13 @@ export function AdminLoginPage() {
               </div>
 
               <div>
-                <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+                <label htmlFor="admin-password" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
                   Passphrase
                 </label>
                 <div className="flex items-center bg-surface-container-low border border-outline-variant/50 rounded-lg px-3.5 h-11 focus-within:border-primary">
-                  <span className="material-symbols-outlined text-outline text-[20px] mr-2.5">lock</span>
+                  <span className="material-symbols-outlined text-outline text-[20px] mr-2.5" aria-hidden="true">lock</span>
                   <input
+                    id="admin-password"
                     type={showPw ? 'text' : 'password'}
                     required
                     minLength={8}
@@ -544,9 +561,9 @@ export function AdminLoginPage() {
                     type="button"
                     onClick={() => setShowPw((s) => !s)}
                     className="text-outline hover:text-primary ml-2"
-                    aria-label="Toggle password visibility"
+                    aria-label={showPw ? 'Hide password' : 'Show password'}
                   >
-                    <span className="material-symbols-outlined text-[20px]">
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                       {showPw ? 'visibility_off' : 'visibility'}
                     </span>
                   </button>
@@ -558,7 +575,7 @@ export function AdminLoginPage() {
                 disabled={busy}
                 className="w-full h-12 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-bold text-label-lg flex items-center justify-center gap-2 shadow-md transition-colors disabled:opacity-50"
               >
-                <span className="material-symbols-outlined text-[20px]">verified_user</span>
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
                 <span>{busy ? 'Authenticating...' : 'Verify & Enter Governance Console'}</span>
               </button>
             </form>

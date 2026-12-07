@@ -74,10 +74,16 @@ export function StudentLayout() {
 
   return (
     <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-clip">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-on-primary focus:text-label-md focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <header className="fixed top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-b border-outline-variant/40 pt-safe">
         <div className="h-16 sm:h-20 max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-10 flex items-center justify-between gap-1.5 sm:gap-4">
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-            <Link to="/" className="shrink-0">
+            <Link to="/" className="shrink-0" aria-label="Roomsplits Home">
               <RoomsplitsLogo subtitle="Student Housing" />
             </Link>
 
@@ -87,8 +93,9 @@ export function StudentLayout() {
               onClick={openLocationModal}
               className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-label-sm sm:text-label-md text-on-surface transition-colors max-w-[92px] sm:max-w-[160px] min-w-0"
               title="Set or auto-fetch live location"
+              aria-label={location ? `Current location: ${location.label}. Change location` : 'Set or auto-fetch live location'}
             >
-              <span className="material-symbols-outlined text-primary text-[16px] shrink-0">
+              <span className="material-symbols-outlined text-primary text-[16px] shrink-0" aria-hidden="true">
                 {location?.source === 'gps' ? 'my_location' : 'location_on'}
               </span>
               <span className="truncate">{location ? location.label : 'Set Location'}</span>
@@ -96,12 +103,15 @@ export function StudentLayout() {
 
             <form
               onSubmit={handleQuickSearch}
+              role="search"
+              aria-label="Quick property search"
               className="hidden 2xl:flex items-center bg-surface-container-low border border-outline-variant/60 rounded-lg px-3 py-1.5 w-48"
             >
-              <span className="material-symbols-outlined text-outline text-[18px] mr-2">search</span>
+              <span className="material-symbols-outlined text-outline text-[18px] mr-2" aria-hidden="true">search</span>
               <input
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
+                aria-label="Quick search by campus, city or PG"
                 className="bg-transparent w-full text-on-surface text-body-sm placeholder:text-outline focus:outline-none"
                 placeholder="Campus, city or PG..."
                 type="text"
@@ -109,7 +119,10 @@ export function StudentLayout() {
             </form>
           </div>
 
-          <nav className="hidden lg:flex flex-1 justify-center items-center gap-0.5 xl:gap-1 min-w-0 overflow-x-auto">
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex flex-1 justify-center items-center gap-0.5 xl:gap-1 min-w-0 overflow-x-auto"
+          >
             <NavLink to="/" end className={navLinkClass}>
               Explore PGs
             </NavLink>
@@ -147,11 +160,13 @@ export function StudentLayout() {
                   type="button"
                   onClick={() => setNotifOpen((o) => !o)}
                   className="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors relative"
-                  aria-label="Notifications"
+                  aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+                  aria-expanded={notifOpen}
+                  aria-haspopup="true"
                 >
-                  <span className="material-symbols-outlined text-[20px]">notifications</span>
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
                   {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary-container ring-2 ring-surface" />
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary-container ring-2 ring-surface" aria-hidden="true" />
                   )}
                 </button>
                 {notifOpen && (
@@ -189,15 +204,15 @@ export function StudentLayout() {
 
             {user ? (
               <div className="flex items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 border-l border-outline-variant/60">
-                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm">
-                  <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm" aria-hidden="true">
+                  <span className="material-symbols-outlined text-on-primary text-[18px]" aria-hidden="true">person</span>
                 </div>
                 <div className="hidden md:flex flex-col text-left">
                   <span className="text-label-md font-semibold text-on-surface leading-tight">
                     {user.name || user.mobile || user.email || 'Account'}
                   </span>
                   <span className="text-label-sm text-tertiary flex items-center gap-0.5 leading-tight uppercase">
-                    <span className="material-symbols-outlined text-[12px]">verified_user</span>
+                    <span className="material-symbols-outlined text-[12px]" aria-hidden="true">verified_user</span>
                     {user.role}
                   </span>
                 </div>
@@ -231,9 +246,11 @@ export function StudentLayout() {
               type="button"
               onClick={() => setMobileMenuOpen((m) => !m)}
               className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center bg-surface-container-low text-on-surface"
-              aria-label="Open menu"
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-quick-drawer"
             >
-              <span className="material-symbols-outlined text-[20px]">
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 {mobileMenuOpen ? 'close' : 'menu'}
               </span>
             </button>
@@ -242,14 +259,17 @@ export function StudentLayout() {
 
         {/* Mobile quick drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-outline-variant/30 bg-surface-container-lowest px-4 py-3 space-y-2 shadow-lg">
+          <div
+            id="mobile-quick-drawer"
+            className="lg:hidden border-t border-outline-variant/30 bg-surface-container-lowest px-4 py-3 space-y-2 shadow-lg"
+          >
             <div className="grid grid-cols-2 gap-2">
               <Link
                 to="/owner"
                 onClick={() => setMobileMenuOpen(false)}
                 className="px-3 py-2.5 rounded-xl bg-surface-container-low text-label-md text-on-surface flex items-center gap-2"
               >
-                <span className="material-symbols-outlined text-primary text-[18px]">home_work</span>
+                <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">home_work</span>
                 Host Portal
               </Link>
               <Link
@@ -257,7 +277,7 @@ export function StudentLayout() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="px-3 py-2.5 rounded-xl bg-surface-container-low text-label-md text-on-surface flex items-center gap-2"
               >
-                <span className="material-symbols-outlined text-primary text-[18px]">gavel</span>
+                <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">gavel</span>
                 Admin Console
               </Link>
             </div>
@@ -269,7 +289,7 @@ export function StudentLayout() {
               }}
               className="w-full px-3 py-2.5 rounded-xl bg-primary-fixed/40 text-primary text-label-md flex items-center justify-center gap-2"
             >
-              <span className="material-symbols-outlined text-[18px]">my_location</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
               Auto-Fetch Live GPS Location
             </button>
             {installPrompt && (
@@ -283,7 +303,7 @@ export function StudentLayout() {
                 }}
                 className="w-full px-3 py-2.5 rounded-xl bg-[#131829] text-white text-label-md flex items-center justify-center gap-2"
               >
-                <span className="material-symbols-outlined text-[18px]">install_mobile</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">install_mobile</span>
                 Install Roomsplits App
               </button>
             )}
@@ -291,7 +311,7 @@ export function StudentLayout() {
         )}
       </header>
 
-      <main className="w-full pt-16 sm:pt-20 flex-1">
+      <main id="main-content" className="w-full pt-16 sm:pt-20 flex-1">
         <Outlet />
       </main>
 
@@ -305,14 +325,14 @@ export function StudentLayout() {
               Verified student PGs &amp; hostels, ₹9 scheduled inspections, and fiduciary security deposit escrow.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-label-md text-on-surface-variant">
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4 text-label-md text-on-surface-variant">
             <Link to="/" className="hover:text-primary">Explore PGs</Link>
             <Link to="/compare" className="hover:text-primary">Compare</Link>
             <Link to="/owner" className="hover:text-primary">Host Hub</Link>
             <Link to="/privacy-policy" className="hover:text-primary">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-primary">Terms &amp; Refunds</Link>
             <Link to="/admin/login" className="hover:text-primary">Governance Console</Link>
-          </div>
+          </nav>
         </div>
       </footer>
 
@@ -322,23 +342,23 @@ export function StudentLayout() {
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-lg border-t border-outline-variant/40 grid grid-cols-5 px-1 pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.05)]"
       >
         <NavLink to="/" end className={mobileTabClass}>
-          <span className="material-symbols-outlined text-[20px]">explore</span>
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
           <span className="text-[10px] mt-0.5">Explore</span>
         </NavLink>
         <NavLink to="/compare" className={mobileTabClass}>
-          <span className="material-symbols-outlined text-[20px]">compare_arrows</span>
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
           <span className="text-[10px] mt-0.5">Compare ({compareIds.length})</span>
         </NavLink>
         <NavLink to="/visits" className={mobileTabClass}>
-          <span className="material-symbols-outlined text-[20px]">calendar_month</span>
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
           <span className="text-[10px] mt-0.5">₹9 Visits</span>
         </NavLink>
         <NavLink to="/tenancy" className={mobileTabClass}>
-          <span className="material-symbols-outlined text-[20px]">shield_lock</span>
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">shield_lock</span>
           <span className="text-[10px] mt-0.5">Tenancy</span>
         </NavLink>
         <NavLink to="/support" className={mobileTabClass}>
-          <span className="material-symbols-outlined text-[20px]">support_agent</span>
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">support_agent</span>
           <span className="text-[10px] mt-0.5">Support</span>
         </NavLink>
       </nav>

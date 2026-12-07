@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:roomsplits.in:catalog:student-housing",
+      "displayName": "Roomsplits Verified Student Housing Directory",
+      "type": "application/mcp-server-card+json",
+      "url": "https://roomsplits.in/.well-known/mcp/server-card.json",
+      "representativeQueries": [
+        "Find verified student PGs and hostels near campus with zero brokerage",
+        "Compare boys, girls, and co-ed hostel monthly rent and security deposits",
+        "Book a ₹9 in-person PG inspection slot on Roomsplits"
+      ]
+    }
+  ]
+}

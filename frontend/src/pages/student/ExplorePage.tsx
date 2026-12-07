@@ -187,13 +187,13 @@ export function ExplorePage() {
       <section className="relative w-full bg-gradient-to-b from-surface-container-low/75 via-surface-container-low/50 to-transparent px-4 lg:px-10 pt-10 pb-16">
         <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
           <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-highest shadow-sm mb-5">
-            <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" aria-hidden="true" />
             <span className="text-label-sm text-tertiary font-bold tracking-wide uppercase">
               Verified Student Housing Protocol Live
             </span>
-            <span className="text-outline-variant">•</span>
+            <span className="text-outline-variant" aria-hidden="true">•</span>
             <span className="text-label-sm text-on-surface-variant flex items-center gap-1">
-              <span className="material-symbols-outlined material-symbols-filled text-[14px] text-tertiary">
+              <span className="material-symbols-outlined material-symbols-filled text-[14px] text-tertiary" aria-hidden="true">
                 verified
               </span>
               Zero Brokerage • Deposit Escrow
@@ -214,17 +214,23 @@ export function ExplorePage() {
           {/* Interactive Search Widget */}
           <form
             onSubmit={handleSearchSubmit}
+            role="search"
+            aria-label="Search verified student PGs and hostels"
             className="w-full max-w-5xl bg-surface-container-lowest rounded-xl shadow-xl p-4 lg:p-6 mb-10 text-left"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 lg:gap-4 items-end">
               <div className="lg:col-span-3 flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
-                    <span className="material-symbols-outlined text-[14px] text-primary">location_on</span>
+                  <label
+                    htmlFor="explore-city"
+                    className="text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <span className="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">location_on</span>
                     City / Campus
                   </label>
                   <button
                     type="button"
+                    aria-pressed={Boolean(nearMe && location)}
                     onClick={async () => {
                       if (location) {
                         const nextNearMe = !nearMe;
@@ -246,11 +252,12 @@ export function ExplorePage() {
                       nearMe && location ? 'text-tertiary' : 'text-primary hover:underline'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[14px]">my_location</span>
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">my_location</span>
                     {detecting ? 'Detecting...' : nearMe && location ? `Near Me (${location.radiusKm}km)` : 'Use Live GPS'}
                   </button>
                 </div>
                 <input
+                  id="explore-city"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Delhi, Bangalore, Pune..."
@@ -259,11 +266,15 @@ export function ExplorePage() {
               </div>
 
               <div className="lg:col-span-3 flex flex-col gap-1.5">
-                <label className="text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[14px] text-primary">search</span>
+                <label
+                  htmlFor="explore-query"
+                  className="text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1"
+                >
+                  <span className="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">search</span>
                   Locality or PG Name
                 </label>
                 <input
+                  id="explore-query"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="North Campus, Koramangala..."
@@ -272,11 +283,15 @@ export function ExplorePage() {
               </div>
 
               <div className="lg:col-span-2 flex flex-col gap-1.5">
-                <label className="text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[14px] text-primary">bed</span>
+                <label
+                  htmlFor="explore-type"
+                  className="text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1"
+                >
+                  <span className="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">bed</span>
                   Property Type
                 </label>
                 <select
+                  id="explore-type"
                   value={type}
                   onChange={(e) => setType(e.target.value)}
                   className="h-11 bg-surface-container-low rounded-lg px-3 text-body-md text-on-surface focus:outline-none"
@@ -288,11 +303,15 @@ export function ExplorePage() {
               </div>
 
               <div className="lg:col-span-2 flex flex-col gap-1.5">
-                <label className="text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[14px] text-primary">group</span>
+                <label
+                  htmlFor="explore-gender"
+                  className="text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1"
+                >
+                  <span className="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">group</span>
                   Category
                 </label>
                 <select
+                  id="explore-gender"
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
                   className="h-11 bg-surface-container-low rounded-lg px-3 text-body-md text-on-surface focus:outline-none"
@@ -309,7 +328,7 @@ export function ExplorePage() {
                   type="submit"
                   className="w-full h-11 rounded-lg bg-primary text-on-primary text-label-lg font-bold flex items-center justify-center gap-2 shadow-md hover:bg-primary-container transition-all"
                 >
-                  <span className="material-symbols-outlined text-[20px]">search</span>
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
                   <span>Search PGs</span>
                 </button>
               </div>
@@ -324,6 +343,7 @@ export function ExplorePage() {
                     <button
                       key={am.label}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => toggleAmenity(am.label)}
                       className={`px-2.5 py-1 rounded-full text-label-sm flex items-center gap-1 transition-colors ${
                         active
@@ -331,13 +351,14 @@ export function ExplorePage() {
                           : 'bg-surface-container-low text-on-surface hover:bg-surface-container'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-[14px]">{am.icon}</span>
+                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">{am.icon}</span>
                       {am.label}
                     </button>
                   );
                 })}
                 <button
                   type="button"
+                  aria-pressed={verifiedOnly}
                   onClick={() => setVerifiedOnly((v) => !v)}
                   className={`px-2.5 py-1 rounded-full text-label-sm flex items-center gap-1 transition-colors ${
                     verifiedOnly
@@ -345,21 +366,26 @@ export function ExplorePage() {
                       : 'bg-surface-container-low text-on-surface hover:bg-surface-container'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[14px]">verified</span>
+                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
                   Verified Only
                 </button>
               </div>
 
               <div className="flex items-center gap-3 w-full sm:w-auto sm:min-w-[230px]">
-                <span className="text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
+                <label
+                  htmlFor="explore-max-rent"
+                  className="text-label-sm uppercase text-on-surface-variant whitespace-nowrap"
+                >
                   Max Rent: <strong className="text-primary tabular-nums">{formatINR(maxRent)}</strong>
-                </span>
+                </label>
                 <input
+                  id="explore-max-rent"
                   type="range"
                   min={4000}
                   max={50000}
                   step={1000}
                   value={maxRent}
+                  aria-label={`Maximum monthly rent ${formatINR(maxRent)}`}
                   onChange={(e) => setMaxRent(Number(e.target.value))}
                   className="w-full accent-primary cursor-pointer"
                 />
@@ -370,8 +396,8 @@ export function ExplorePage() {
           {/* Trust Bar */}
           <div className="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="flex items-center gap-3 p-3.5 bg-surface-container rounded-lg shadow-sm">
-              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm">
-                <span className="material-symbols-outlined text-[22px]">domain_verification</span>
+              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm" aria-hidden="true">
+                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">domain_verification</span>
               </div>
               <div className="text-left">
                 <div className="text-title-md font-bold text-on-surface">Verified Properties</div>
@@ -379,8 +405,8 @@ export function ExplorePage() {
               </div>
             </div>
             <div className="flex items-center gap-3 p-3.5 bg-surface-container rounded-lg shadow-sm">
-              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-tertiary shadow-sm">
-                <span className="material-symbols-outlined text-[22px]">account_balance</span>
+              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-tertiary shadow-sm" aria-hidden="true">
+                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance</span>
               </div>
               <div className="text-left">
                 <div className="text-title-md font-bold text-on-surface">Deposit Escrow Vault</div>
@@ -388,8 +414,8 @@ export function ExplorePage() {
               </div>
             </div>
             <div className="flex items-center gap-3 p-3.5 bg-surface-container rounded-lg shadow-sm">
-              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-secondary shadow-sm">
-                <span className="material-symbols-outlined text-[22px]">verified_user</span>
+              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-secondary shadow-sm" aria-hidden="true">
+                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
               </div>
               <div className="text-left">
                 <div className="text-title-md font-bold text-on-surface">₹9 Visit Shield</div>
@@ -415,11 +441,16 @@ export function ExplorePage() {
                   to="/compare"
                   className="px-4 py-2 rounded-lg bg-primary-fixed text-on-primary-fixed text-label-md font-bold flex items-center gap-1.5"
                 >
-                  <span className="material-symbols-outlined text-[18px]">compare_arrows</span>
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">compare_arrows</span>
                   Compare ({compareIds.length})
                 </Link>
               )}
+              <label htmlFor="explore-sort" className="sr-only">
+                Sort properties
+              </label>
               <select
+                id="explore-sort"
+                aria-label="Sort properties"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
                 className="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-label-md text-on-surface"
@@ -437,7 +468,7 @@ export function ExplorePage() {
           {location && (
             <div className="rounded-xl bg-surface-container-low border border-outline-variant/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-body-sm">
-                <span className="material-symbols-outlined text-primary text-[18px]">my_location</span>
+                <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">my_location</span>
                 <span>
                   Live location: <strong>{location.label}</strong>
                   {nearMe ? ` (filtering within ${location.radiusKm} km)` : ' (showing distances across all cities)'}
@@ -446,6 +477,7 @@ export function ExplorePage() {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
+                  aria-pressed={nearMe}
                   onClick={() => setNearMe((v) => !v)}
                   className={`px-3 py-1.5 rounded-lg text-label-sm ${
                     nearMe ? 'bg-primary text-on-primary' : 'bg-surface-container-lowest border border-outline-variant/50 text-on-surface'
@@ -476,9 +508,14 @@ export function ExplorePage() {
           )}
 
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div
+              role="status"
+              aria-busy="true"
+              aria-label="Loading verified accommodations"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
               {[1, 2, 3].map((k) => (
-                <div key={k} className="h-80 rounded-xl bg-surface-container-low animate-pulse" />
+                <div key={k} className="h-80 rounded-xl bg-surface-container-low animate-pulse" aria-hidden="true" />
               ))}
             </div>
           ) : properties.length === 0 ? (
@@ -542,7 +579,7 @@ export function ExplorePage() {
                         />
                       ) : (
                         <div className="flex flex-col items-center text-outline gap-1">
-                          <span className="material-symbols-outlined text-[42px]">apartment</span>
+                          <span className="material-symbols-outlined text-[42px]" aria-hidden="true">apartment</span>
                           <span className="text-label-sm uppercase">{prop.type}</span>
                         </div>
                       )}
@@ -550,7 +587,7 @@ export function ExplorePage() {
                       <div className="absolute top-3 left-3 flex items-center gap-1.5">
                         {prop.verifiedBadge && (
                           <span className="px-2.5 py-1 rounded-full bg-tertiary text-on-tertiary text-label-sm flex items-center gap-1 shadow">
-                            <span className="material-symbols-outlined text-[13px]">verified</span>
+                            <span className="material-symbols-outlined text-[13px]" aria-hidden="true">verified</span>
                             Verified
                           </span>
                         )}
@@ -563,12 +600,14 @@ export function ExplorePage() {
                         <button
                           type="button"
                           onClick={() => void handleToggleSave(prop._id)}
-                          title="Save Property"
+                          title={isSaved ? 'Remove from saved properties' : 'Save property'}
+                          aria-label={isSaved ? `Remove ${prop.name} from saved properties` : `Save ${prop.name}`}
+                          aria-pressed={isSaved}
                           className={`w-8 h-8 rounded-full flex items-center justify-center shadow ${
                             isSaved ? 'bg-secondary-container text-on-secondary' : 'bg-surface-container-lowest/90 text-on-surface'
                           }`}
                         >
-                          <span className="material-symbols-outlined text-[18px]">
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                             {isSaved ? 'bookmark' : 'bookmark_border'}
                           </span>
                         </button>
@@ -589,14 +628,14 @@ export function ExplorePage() {
                             {prop.name}
                           </Link>
                           <span className="inline-flex items-center gap-0.5 text-label-md text-on-surface shrink-0">
-                            <span className="material-symbols-outlined material-symbols-filled text-[16px] text-secondary-container">
+                            <span className="material-symbols-outlined material-symbols-filled text-[16px] text-secondary-container" aria-hidden="true">
                               star
                             </span>
                             {prop.rating ? prop.rating.toFixed(1) : 'New'}
                           </span>
                         </div>
                         <p className="text-body-sm text-on-surface-variant mt-1 flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[15px] text-outline">location_on</span>
+                          <span className="material-symbols-outlined text-[15px] text-outline" aria-hidden="true">location_on</span>
                           <span>
                             {prop.locality}, {prop.city}
                             {location && prop.location?.coordinates?.length === 2
@@ -637,19 +676,22 @@ export function ExplorePage() {
                           <button
                             type="button"
                             onClick={() => toggleCompare(prop._id)}
+                            aria-pressed={isCompared}
+                            aria-label={isCompared ? `Remove ${prop.name} from comparison` : `Add ${prop.name} to comparison`}
                             className={`h-9 rounded-lg text-label-md border flex items-center justify-center gap-1 transition-colors ${
                               isCompared
                                 ? 'bg-primary-fixed border-primary text-primary'
                                 : 'bg-surface-container-low border-outline-variant/50 text-on-surface-variant hover:text-on-surface'
                             }`}
                           >
-                            <span className="material-symbols-outlined text-[16px]">
+                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                               {isCompared ? 'check' : 'compare_arrows'}
                             </span>
                             {isCompared ? 'Compared' : 'Compare'}
                           </button>
                           <Link
                             to={`/properties/${prop._id}`}
+                            aria-label={`Inspect and book ${prop.name}`}
                             className="h-9 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-label-md flex items-center justify-center gap-1 transition-colors"
                           >
                             Inspect &amp; Book
@@ -666,8 +708,8 @@ export function ExplorePage() {
           {/* Three Pillar Value Bento */}
           <div className="pt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30">
-              <div className="w-11 h-11 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center mb-4">
-                <span className="material-symbols-outlined text-[24px]">calendar_month</span>
+              <div className="w-11 h-11 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center mb-4" aria-hidden="true">
+                <span className="material-symbols-outlined text-[24px]" aria-hidden="true">calendar_month</span>
               </div>
               <h3 className="text-headline-md text-on-surface mb-2">The ₹9 Property Visit</h3>
               <p className="text-body-md text-on-surface-variant">
@@ -675,8 +717,8 @@ export function ExplorePage() {
               </p>
             </div>
             <div className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30">
-              <div className="w-11 h-11 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center mb-4">
-                <span className="material-symbols-outlined text-[24px]">shield_lock</span>
+              <div className="w-11 h-11 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center mb-4" aria-hidden="true">
+                <span className="material-symbols-outlined text-[24px]" aria-hidden="true">shield_lock</span>
               </div>
               <h3 className="text-headline-md text-on-surface mb-2">Audit-Grade Security Deposits</h3>
               <p className="text-body-md text-on-surface-variant">
@@ -684,8 +726,8 @@ export function ExplorePage() {
               </p>
             </div>
             <div className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30">
-              <div className="w-11 h-11 rounded-lg bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center mb-4">
-                <span className="material-symbols-outlined text-[24px]">receipt_long</span>
+              <div className="w-11 h-11 rounded-lg bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center mb-4" aria-hidden="true">
+                <span className="material-symbols-outlined text-[24px]" aria-hidden="true">receipt_long</span>
               </div>
               <h3 className="text-headline-md text-on-surface mb-2">All-Inclusive Pricing Ledger</h3>
               <p className="text-body-md text-on-surface-variant">

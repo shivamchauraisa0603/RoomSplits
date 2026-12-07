@@ -66,14 +66,22 @@ export function AlertBanner({
   const icon = type === 'error' ? 'error' : type === 'success' ? 'check_circle' : 'info';
 
   return (
-    <div className={`rounded-xl border px-4 py-3 flex items-center justify-between gap-3 ${styles}`}>
+    <div
+      role={type === 'error' ? 'alert' : 'status'}
+      className={`rounded-xl border px-4 py-3 flex items-center justify-between gap-3 ${styles}`}
+    >
       <div className="flex items-center gap-2.5 text-body-md font-medium">
-        <span className="material-symbols-outlined text-[20px]">{icon}</span>
+        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">{icon}</span>
         <span>{message}</span>
       </div>
       {onClose && (
-        <button type="button" onClick={onClose} className="opacity-70 hover:opacity-100">
-          <span className="material-symbols-outlined text-[18px]">close</span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Dismiss notification"
+          className="opacity-70 hover:opacity-100"
+        >
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       )}
     </div>
@@ -94,7 +102,7 @@ export function EmptyState({
   return (
     <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/40 p-10 text-center flex flex-col items-center gap-3">
       <div className="w-12 h-12 rounded-xl bg-surface-container-low text-primary flex items-center justify-center">
-        <span className="material-symbols-outlined text-[26px]">{icon}</span>
+        <span className="material-symbols-outlined text-[26px]" aria-hidden="true">{icon}</span>
       </div>
       <h3 className="text-headline-sm text-on-surface">{title}</h3>
       <p className="text-body-md text-on-surface-variant max-w-md">{description}</p>

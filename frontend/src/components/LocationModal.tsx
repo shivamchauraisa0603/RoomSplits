@@ -44,7 +44,7 @@ export function LocationModal() {
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[24px]">my_location</span>
+              <span className="material-symbols-outlined text-[24px]" aria-hidden="true">my_location</span>
             </div>
             <div>
               <span className="text-label-sm uppercase tracking-wider text-primary font-bold">
@@ -61,7 +61,7 @@ export function LocationModal() {
             className="w-9 h-9 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-low"
             aria-label="Close location modal"
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
           </button>
         </div>
 
@@ -70,8 +70,8 @@ export function LocationModal() {
         </p>
 
         {detectError && (
-          <div className="rounded-xl bg-error-container text-on-error-container px-4 py-3 text-body-sm flex items-start gap-2">
-            <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
+          <div role="alert" className="rounded-xl bg-error-container text-on-error-container px-4 py-3 text-body-sm flex items-start gap-2">
+            <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">error</span>
             <span>{detectError}</span>
           </div>
         )}
@@ -104,7 +104,7 @@ export function LocationModal() {
           onClick={() => void detectLiveLocation()}
           className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-label-lg flex items-center justify-center gap-2 shadow-md transition-colors disabled:opacity-60"
         >
-          <span className={`material-symbols-outlined text-[20px] ${detecting ? 'animate-spin' : ''}`}>
+          <span className={`material-symbols-outlined text-[20px] ${detecting ? 'animate-spin' : ''}`} aria-hidden="true">
             {detecting ? 'progress_activity' : 'my_location'}
           </span>
           <span>{detecting ? 'Fetching Live GPS Location...' : 'Auto-Fetch My Live GPS Location'}</span>
@@ -112,12 +112,13 @@ export function LocationModal() {
 
         {/* Search Radius */}
         <div className="flex items-center justify-between gap-4 px-3 py-2.5 rounded-xl bg-surface-container-low">
-          <span className="text-label-md text-on-surface-variant">Search Radius</span>
-          <div className="flex items-center gap-1.5">
+          <span id="location-radius-label" className="text-label-md text-on-surface-variant">Search Radius</span>
+          <div role="group" aria-labelledby="location-radius-label" className="flex items-center gap-1.5">
             {[2, 5, 10, 25].map((km) => (
               <button
                 key={km}
                 type="button"
+                aria-pressed={radius === km}
                 onClick={() => {
                   setRadius(km);
                   setRadiusKm(km);
@@ -146,7 +147,7 @@ export function LocationModal() {
                 className="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-left border border-outline-variant/40 transition-colors"
               >
                 <div className="text-label-md text-on-surface flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px] text-primary">school</span>
+                  <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">school</span>
                   <span className="truncate">{preset.label}</span>
                 </div>
                 <div className="text-body-sm text-on-surface-variant mt-0.5">{preset.city}</div>
@@ -157,7 +158,11 @@ export function LocationModal() {
 
         {/* Manual City Input */}
         <form onSubmit={handleManualSubmit} className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-outline-variant/30">
+          <label htmlFor="location-manual-city" className="sr-only">
+            City or campus name
+          </label>
           <input
+            id="location-manual-city"
             value={manualCity}
             onChange={(e) => setManualCity(e.target.value)}
             placeholder="Or type any city (e.g. Kota, Mumbai, Jaipur)..."

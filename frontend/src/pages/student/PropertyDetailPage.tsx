@@ -170,14 +170,14 @@ export function PropertyDetailPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link to="/" className="text-label-md text-primary hover:underline flex items-center gap-1 mb-2">
-            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
             Back to Explore
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-headline-lg text-on-surface">{property.name}</h1>
             {property.verifiedBadge && (
               <span className="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-label-sm flex items-center gap-1">
-                <span className="material-symbols-outlined text-[14px]">verified</span>
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
                 Verified Property
               </span>
             )}
@@ -192,10 +192,11 @@ export function PropertyDetailPage() {
 
         <button
           type="button"
+          aria-pressed={isCompared}
           onClick={() => toggleCompare(property._id)}
           className="px-4 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-label-md text-on-surface flex items-center gap-1.5"
         >
-          <span className="material-symbols-outlined text-[18px]">compare_arrows</span>
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">compare_arrows</span>
           {isCompared ? 'Added to Compare' : 'Add to Compare'}
         </button>
       </div>
@@ -234,10 +235,12 @@ export function PropertyDetailPage() {
             <h2 className="text-headline-sm text-on-surface">Room Types &amp; Transparent Pricing</h2>
             <div className="space-y-3">
               {property.rooms.map((room) => (
-                <div
+                <button
                   key={room.type}
+                  type="button"
+                  aria-pressed={selectedRoomType === room.type}
                   onClick={() => setSelectedRoomType(room.type)}
-                  className={`p-4 rounded-xl border cursor-pointer transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                  className={`w-full text-left p-4 rounded-xl border cursor-pointer transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                     selectedRoomType === room.type
                       ? 'border-primary bg-primary-fixed/20'
                       : 'border-outline-variant/40 bg-surface-container-low/50'
@@ -266,7 +269,7 @@ export function PropertyDetailPage() {
                       Deposit: <strong>{formatINR(room.deposit)}</strong>
                     </div>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -338,7 +341,7 @@ export function PropertyDetailPage() {
                 </span>
                 <span className="text-body-sm text-tertiary font-semibold">100% Refundable on Host Cancel</span>
               </div>
-              <h3 className="text-headline-sm text-on-surface">Schedule an In-Person Visit</h3>
+              <h2 className="text-headline-sm text-on-surface">Schedule an In-Person Visit</h2>
 
               {slots.length === 0 ? (
                 <p className="text-body-sm text-on-surface-variant bg-surface-container-low p-3 rounded-lg">
@@ -390,7 +393,7 @@ export function PropertyDetailPage() {
 
             <div className="rounded-2xl bg-surface-container-lowest p-6 border border-outline-variant/40 shadow-md space-y-4">
               <div className="flex items-center gap-2 text-tertiary text-label-sm uppercase">
-                <span className="material-symbols-outlined text-[16px]">shield_lock</span>
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">shield_lock</span>
                 Escrow-Protected Tenancy Booking
               </div>
               <p className="text-body-sm text-on-surface-variant">
@@ -401,7 +404,7 @@ export function PropertyDetailPage() {
                 className="w-full h-12 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-label-lg flex items-center justify-center gap-2 shadow-md transition-colors"
               >
                 <span>Reserve Room &amp; Checkout</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
               </Link>
             </div>
           </div>

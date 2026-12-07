@@ -41,13 +41,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache authenticated API calls, payment verification, private uploads, or SEO crawlers
+  // Never cache authenticated API calls, payment verification, private uploads, or SEO/agent discovery files
   if (
     url.pathname.startsWith('/api') ||
     url.pathname.startsWith('/uploads') ||
     url.pathname === '/sw.js' ||
     url.pathname === '/sitemap.xml' ||
-    url.pathname === '/robots.txt'
+    url.pathname === '/robots.txt' ||
+    url.pathname === '/llms.txt' ||
+    url.pathname.startsWith('/.well-known/')
   ) {
     return;
   }

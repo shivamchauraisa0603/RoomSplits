@@ -84,6 +84,7 @@ export function ComparePage() {
                     <button
                       key={p._id}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => toggleCompare(p._id)}
                       className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
                         selected ? 'border-primary bg-primary-fixed/30' : 'border-outline-variant/40 bg-surface-container-low/50'
@@ -93,7 +94,7 @@ export function ComparePage() {
                         <div className="text-title-md text-on-surface">{p.name}</div>
                         <div className="text-body-sm text-on-surface-variant">{p.locality}, {p.city}</div>
                       </div>
-                      <span className="material-symbols-outlined text-primary">
+                      <span className="material-symbols-outlined text-primary" aria-hidden="true">
                         {selected ? 'check_circle' : 'add_circle_outline'}
                       </span>
                     </button>
@@ -122,8 +123,13 @@ export function ComparePage() {
                       </Link>
                       <p className="text-body-sm text-on-surface-variant">{p.locality}, {p.city}</p>
                     </div>
-                    <button type="button" onClick={() => toggleCompare(p._id)} className="text-outline hover:text-error">
-                      <span className="material-symbols-outlined text-[18px]">close</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleCompare(p._id)}
+                      aria-label={`Remove ${p.name} from comparison`}
+                      className="text-outline hover:text-error"
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
                     </button>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-body-sm bg-surface-container-low p-3 rounded-xl">
@@ -174,8 +180,9 @@ export function ComparePage() {
                         onClick={() => toggleCompare(p._id)}
                         className="text-outline hover:text-error"
                         title="Remove"
+                        aria-label={`Remove ${p.name} from comparison`}
                       >
-                        <span className="material-symbols-outlined text-[18px]">close</span>
+                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
                       </button>
                     </div>
                   </th>

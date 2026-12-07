@@ -17,28 +17,35 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-clip">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-on-primary focus:text-label-md focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <SeoHead title="Governance & Trust Console | Roomsplits" canonicalPath="/admin" noIndex />
       <header className="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-outline-variant/40 pt-safe">
         {/* Top Row: Brand + Location on left, Status & Actions on right */}
         <div className="h-16 max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
-            <Link to="/admin" className="shrink-0">
+            <Link to="/admin" className="shrink-0" aria-label="Roomsplits Governance Console">
               <RoomsplitsLogo badgeText="Governance & Trust" />
             </Link>
 
             <button
               type="button"
               onClick={openLocationModal}
+              aria-label={location ? `Current location: ${location.label}. Change location` : 'Set or auto-fetch live location'}
               className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-label-sm text-on-surface max-w-[180px]"
             >
-              <span className="material-symbols-outlined text-primary text-[15px] shrink-0">my_location</span>
+              <span className="material-symbols-outlined text-primary text-[15px] shrink-0" aria-hidden="true">my_location</span>
               <span className="truncate">{location ? location.label : 'Set Location'}</span>
             </button>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-surface-container-low rounded-lg">
-              <span className="w-2 h-2 rounded-full bg-tertiary-container animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-tertiary-container animate-pulse" aria-hidden="true" />
               <span className="text-label-sm text-on-surface-variant">
                 Escrow Rails: <strong className="text-tertiary">Healthy</strong>
               </span>
@@ -101,7 +108,7 @@ export function AdminLayout() {
         </nav>
       </header>
 
-      <main className="w-full pt-[106px] sm:pt-[112px] flex-1 pb-safe">
+      <main id="main-content" className="w-full pt-[106px] sm:pt-[112px] flex-1 pb-safe">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
           <Outlet />
         </div>
