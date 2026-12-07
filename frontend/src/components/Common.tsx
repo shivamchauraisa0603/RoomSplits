@@ -115,6 +115,27 @@ interface RazorpayWindow extends Window {
   Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
 }
 
+let razorpayScriptPromise: Promise<boolean> | null = null;
+
+function loadRazorpayScript(): Promise<boolean> {
+  const win = window as RazorpayWindow;
+  if (win.Razorpay) return Promise.resolve(true);
+  if (razorpayScriptPromise) return razorpayScriptPromise;
+
+  razorpayScriptPromise = new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(Boolean((window as RazorpayWindow).Razorpay));
+    script.onerror = () => {
+      razorpayScriptPromise = null;
+      resolve(false);
+    };
+    document.head.appendChild(script);
+  });
+  return razorpayScriptPromise;
+}
+
 /** Opens Razorpay Checkout if configured and script loaded, or launches interactive Roomsplits Checkout Modal */
 export function openRazorpayCheckout(
   payment: Payment,
@@ -132,8 +153,10 @@ export function openRazorpayCheckout(
 ) {
   const rzpKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
   const win = window as RazorpayWindow;
-  if (rzpKey && win.Razorpay && payment.providerOrderId) {
-    const instance = new win.Razorpay({
+  const launchRazorpay = () => {
+    const ctor = (window as RazorpayWindow).Razorpay;
+    if (!rzpKey || !ctor || !payment.providerOrderId) return false;
+    const instance = new ctor({
       key: rzpKey,
       amount: Math.round(payment.amount * 100),
       currency: payment.currency || 'INR',
@@ -160,6 +183,18 @@ export function openRazorpayCheckout(
       },
     });
     instance.open();
+    return true;
+  };
+
+  if (rzpKey && payment.providerOrderId) {
+    if (win.Razorpay) {
+      return launchRazorpay();
+    }
+    void loadRazorpayScript().then((loaded) => {
+      if (!loaded || !launchRazorpay()) {
+        options.onFailure('Unable to load Razorpay Checkout. Please check your connection and try again.');
+      }
+    });
     return true;
   }
   if (payment.provider === 'razorpay_dev' && payment.providerOrderId) {

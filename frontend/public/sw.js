@@ -1,10 +1,13 @@
-const CACHE_NAME = 'roomsplits-shell-v1';
+const CACHE_NAME = 'roomsplits-shell-v2';
 const STATIC_SHELL = [
   '/',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/logo.svg',
   '/doodle-wallpaper.svg',
+  '/fonts/material-symbols-outlined.woff2',
+  '/fonts/plus-jakarta-sans-latin.woff2',
+  '/fonts/inter-latin.woff2',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',
@@ -73,6 +76,7 @@ self.addEventListener('fetch', (event) => {
   // Cache-first with network fallback for immutable assets & static icons
   if (
     url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/fonts/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname === '/doodle-wallpaper.svg' ||
     url.pathname === '/favicon.svg' ||

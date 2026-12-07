@@ -17,6 +17,14 @@ function calcDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number):
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function optimizeCardImageUrl(url?: string): string | undefined {
+  if (!url) return undefined;
+  if (url.includes('images.unsplash.com')) {
+    return url.replace(/w=\d+/, 'w=720').replace(/q=\d+/, 'q=75');
+  }
+  return url;
+}
+
 const QUICK_AMENITIES = [
   { label: 'WiFi', icon: 'wifi' },
   { label: 'AC', icon: 'ac_unit' },
@@ -258,6 +266,7 @@ export function ExplorePage() {
                 </div>
                 <input
                   id="explore-city"
+                  name="city"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Delhi, Bangalore, Pune..."
@@ -275,6 +284,7 @@ export function ExplorePage() {
                 </label>
                 <input
                   id="explore-query"
+                  name="q"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="North Campus, Koramangala..."
@@ -292,6 +302,7 @@ export function ExplorePage() {
                 </label>
                 <select
                   id="explore-type"
+                  name="type"
                   value={type}
                   onChange={(e) => setType(e.target.value)}
                   className="h-11 bg-surface-container-low rounded-lg px-3 text-body-md text-on-surface focus:outline-none"
@@ -312,6 +323,7 @@ export function ExplorePage() {
                 </label>
                 <select
                   id="explore-gender"
+                  name="gender"
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
                   className="h-11 bg-surface-container-low rounded-lg px-3 text-body-md text-on-surface focus:outline-none"
@@ -380,6 +392,7 @@ export function ExplorePage() {
                 </label>
                 <input
                   id="explore-max-rent"
+                  name="maxRent"
                   type="range"
                   min={4000}
                   max={50000}
@@ -450,6 +463,7 @@ export function ExplorePage() {
               </label>
               <select
                 id="explore-sort"
+                name="sort"
                 aria-label="Sort properties"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
@@ -515,7 +529,7 @@ export function ExplorePage() {
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             >
               {[1, 2, 3].map((k) => (
-                <div key={k} className="h-80 rounded-xl bg-surface-container-low animate-pulse" aria-hidden="true" />
+                <div key={k} className="h-[420px] rounded-xl bg-surface-container-low animate-pulse" aria-hidden="true" />
               ))}
             </div>
           ) : properties.length === 0 ? (
@@ -558,7 +572,7 @@ export function ExplorePage() {
                 const minRent = prop.rooms.length ? Math.min(...prop.rooms.map((r) => r.rent)) : 0;
                 const minDeposit = prop.rooms.length ? Math.min(...prop.rooms.map((r) => r.deposit)) : 0;
                 const availableBeds = prop.rooms.reduce((s, r) => s + (r.available || 0), 0);
-                const coverImg = prop.photoUrls?.[0]?.url;
+                const coverImg = optimizeCardImageUrl(prop.photoUrls?.[0]?.url);
                 const isSaved = savedIds.has(prop._id);
                 const isCompared = compareIds.includes(prop._id);
                 const amenities = Array.from(new Set(prop.rooms.flatMap((r) => r.amenities || []))).slice(0, 3);
@@ -573,6 +587,8 @@ export function ExplorePage() {
                         <img
                           src={coverImg}
                           alt={`${prop.name} — ${prop.type === 'hostel' ? 'Hostel' : 'PG'} in ${prop.locality}, ${prop.city}`}
+                          width={640}
+                          height={384}
                           loading="lazy"
                           decoding="async"
                           className="w-full h-full object-cover"

@@ -109,6 +109,8 @@ export function StudentLayout() {
             >
               <span className="material-symbols-outlined text-outline text-[18px] mr-2" aria-hidden="true">search</span>
               <input
+                id="header-quick-search"
+                name="quickQuery"
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
                 aria-label="Quick search by campus, city or PG"
