@@ -49,7 +49,12 @@ const renderHtmlDocument = ({ title, description, canonical, ogImage, ogType = '
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
     <meta name="twitter:image" content="${escapeHtml(ogImage || DEFAULT_OG_IMAGE)}" />
+    <link rel="icon" href="${SITE_URL}/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="${SITE_URL}/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="${SITE_URL}/icons/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="${SITE_URL}/icons/favicon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="${SITE_URL}/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="${SITE_URL}/icons/apple-touch-icon.png" />
     ${jsonLd ? `<script type="application/ld+json">${safeJsonLd(jsonLd)}</script>` : ''}
   </head>
   <body>

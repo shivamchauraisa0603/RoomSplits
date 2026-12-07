@@ -2,6 +2,7 @@ const CACHE_NAME = 'roomsplits-shell-v2';
 const STATIC_SHELL = [
   '/',
   '/manifest.webmanifest',
+  '/favicon.ico',
   '/favicon.svg',
   '/logo.svg',
   '/doodle-wallpaper.svg',
@@ -79,6 +80,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/fonts/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname === '/doodle-wallpaper.svg' ||
+    url.pathname === '/favicon.ico' ||
     url.pathname === '/favicon.svg' ||
     url.pathname === '/logo.svg' ||
     url.pathname === '/manifest.webmanifest'
