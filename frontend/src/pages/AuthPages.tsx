@@ -519,7 +519,7 @@ export function AdminLoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@roomsplits.com"
+                    placeholder="admin@roomsplits.in"
                     className="w-full bg-transparent text-on-surface focus:outline-none text-body-md"
                   />
                 </div>
@@ -563,19 +563,21 @@ export function AdminLoginPage() {
               </button>
             </form>
 
-            <div className="p-3 rounded-xl bg-surface-container-low text-body-sm text-on-surface-variant flex flex-wrap items-center justify-between gap-2">
-              <span>Dev Admin: admin@roomsplits.com</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail('admin@roomsplits.com');
-                  setPassword('Admin@Roomsplits123!');
-                }}
-                className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-label-sm text-primary"
-              >
-                Fill Demo Admin
-              </button>
-            </div>
+            {import.meta.env.DEV && (
+              <div className="p-3 rounded-xl bg-surface-container-low text-body-sm text-on-surface-variant flex flex-wrap items-center justify-between gap-2">
+                <span>Dev Admin: admin@roomsplits.com</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('admin@roomsplits.com');
+                    setPassword('Admin@Roomsplits123!');
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-label-sm text-primary"
+                >
+                  Fill Demo Admin
+                </button>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-on-surface-variant pt-2 border-t border-outline-variant/30">
               <Link to="/login" className="hover:text-primary font-medium">
