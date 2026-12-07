@@ -294,6 +294,7 @@ const comparePropertiesService = async (idsParam) => {
 };
 
 module.exports = {
+  formatProperty,
   createPropertyService,
   updatePropertyService,
   deletePropertyService,

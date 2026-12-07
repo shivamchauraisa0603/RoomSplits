@@ -21,12 +21,368 @@ import type {
   VisitRequest,
 } from '../../types/api';
 
+// ─── Property Inspection Modal ───────────────────────────────────────────────
+function PropertyModerationModal({
+  property,
+  onClose,
+  onModerate,
+}: {
+  property: Property | null;
+  onClose: () => void;
+  onModerate: (action: 'approve' | 'reject' | 'suspend', property: Property, note: string) => Promise<void>;
+}) {
+  const [selectedPhotoIdx, setSelectedPhotoIdx] = useState(0);
+  const [note, setNote] = useState('');
+  const [noteError, setNoteError] = useState('');
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedPhotoIdx(0);
+    setNote(property?.adminNote || '');
+    setNoteError('');
+    setBusyAction(null);
+  }, [property]);
+
+  if (!property) return null;
+
+  const photos = property.photoUrls || [];
+  const activePhoto = photos[selectedPhotoIdx] || photos[0] || null;
+  const owner = typeof property.ownerId === 'object' ? property.ownerId : null;
+  const ownerProfile = property.ownerProfile || null;
+  const coords = property.location?.coordinates;
+  const hasCoords = Array.isArray(coords) && coords.length === 2;
+  const mapsUrl = hasCoords ? `https://www.google.com/maps?q=${coords[1]},${coords[0]}` : null;
+
+  const handleAction = async (action: 'approve' | 'reject' | 'suspend') => {
+    const trimmed = note.trim();
+    if ((action === 'reject' || action === 'suspend') && trimmed.length < 3) {
+      setNoteError('Please enter at least 3 characters explaining the rejection or suspension reason.');
+      return;
+    }
+    setNoteError('');
+    setBusyAction(action);
+    try {
+      await onModerate(action, property, trimmed || 'Approved & verified');
+      onClose();
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[110] bg-on-surface/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-prop-inspect-title"
+    >
+      <div className="w-full sm:max-w-4xl rounded-t-2xl sm:rounded-2xl bg-surface-container-lowest border border-outline-variant/50 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+        {/* Header */}
+        <div className="px-5 py-4 border-b border-outline-variant/40 flex items-start justify-between gap-3 bg-surface-container-low">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-label-sm uppercase tracking-wider text-primary font-bold">
+                Property Verification Inspector
+              </span>
+              <StatusPill status={property.verificationStatus} />
+              <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-label-sm uppercase text-on-surface-variant">
+                {property.type} • {property.gender}
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-label-sm text-on-surface-variant">
+                {property.isPublished ? 'Published' : 'Unpublished'}
+              </span>
+            </div>
+            <h2 id="admin-prop-inspect-title" className="text-headline-md text-on-surface mt-1 truncate">
+              {property.name}
+            </h2>
+            <p className="text-body-sm text-on-surface-variant">
+              Submitted {formatDateTime(property.createdAt)} • ID: <span className="font-mono">{property._id}</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close property details"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high shrink-0"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+          {/* Photos Gallery */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-title-md text-on-surface">
+                Uploaded Property Photos ({photos.length})
+              </h3>
+              {activePhoto && (
+                <a
+                  href={activePhoto.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-label-sm text-primary hover:underline flex items-center gap-1"
+                >
+                  Open Full Image
+                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                </a>
+              )}
+            </div>
+
+            {photos.length === 0 ? (
+              <div className="rounded-xl bg-surface-container-low border border-outline-variant/40 p-6 text-center text-body-sm text-on-surface-variant">
+                No property photos were uploaded by this owner yet.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {activePhoto && (
+                  <div className="h-56 sm:h-72 rounded-xl overflow-hidden bg-surface-container border border-outline-variant/40">
+                    <img
+                      src={activePhoto.url}
+                      alt={`${property.name} photo ${selectedPhotoIdx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                {photos.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {photos.map((ph, idx) => (
+                      <button
+                        key={ph.publicId || idx}
+                        type="button"
+                        onClick={() => setSelectedPhotoIdx(idx)}
+                        className={`w-20 h-14 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
+                          idx === selectedPhotoIdx ? 'border-primary ring-2 ring-primary/25' : 'border-transparent opacity-75 hover:opacity-100'
+                        }`}
+                        aria-label={`View photo ${idx + 1}`}
+                      >
+                        <img src={ph.url} alt={`${property.name} thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* Property Details & Location */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <section className="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-2.5">
+              <h3 className="text-title-md text-on-surface">Property Address &amp; Description</h3>
+              <div className="text-body-sm text-on-surface-variant space-y-1">
+                <p>
+                  <strong className="text-on-surface">Address:</strong> {property.address}, {property.locality}, {property.city} - {property.pincode}
+                </p>
+                {hasCoords && (
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span>
+                      <strong className="text-on-surface">GPS:</strong>{' '}
+                      <span className="font-mono">{coords[1].toFixed(5)}, {coords[0].toFixed(5)}</span>
+                    </span>
+                    {mapsUrl && (
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary font-semibold hover:underline"
+                      >
+                        Verify on Maps →
+                      </a>
+                    )}
+                  </p>
+                )}
+                <p>
+                  <strong className="text-on-surface">Description:</strong>{' '}
+                  {property.description?.trim() ? property.description : 'No description provided.'}
+                </p>
+              </div>
+            </section>
+
+            {/* Owner & KYC Info */}
+            <section className="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-title-md text-on-surface">Owner &amp; KYC Details</h3>
+                {ownerProfile ? (
+                  <StatusPill status={ownerProfile.verificationStatus} />
+                ) : (
+                  <span className="text-label-sm text-error">No KYC Profile</span>
+                )}
+              </div>
+              <div className="text-body-sm text-on-surface-variant space-y-1">
+                <p><strong className="text-on-surface">Owner Name:</strong> {owner?.name || '—'}</p>
+                <p><strong className="text-on-surface">Business Name:</strong> {ownerProfile?.businessName || '—'}</p>
+                <p><strong className="text-on-surface">Email:</strong> {owner?.email || '—'}</p>
+                <p><strong className="text-on-surface">Mobile:</strong> {owner?.mobile || '—'}</p>
+                {owner?.isSuspended && (
+                  <p className="text-error font-semibold">Warning: Owner user account is currently suspended.</p>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-3 pt-1 text-label-sm">
+                {ownerProfile?.idDocumentUrl ? (
+                  <a
+                    href={ownerProfile.idDocumentUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-primary hover:underline"
+                  >
+                    View Owner ID Proof
+                  </a>
+                ) : (
+                  <span className="text-outline">ID Proof not uploaded</span>
+                )}
+                {ownerProfile?.authorityDocumentUrl ? (
+                  <a
+                    href={ownerProfile.authorityDocumentUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-primary hover:underline"
+                  >
+                    View Property Authority Deed
+                  </a>
+                ) : (
+                  <span className="text-outline">Authority Deed not uploaded</span>
+                )}
+              </div>
+            </section>
+          </div>
+
+          {/* Rooms & Transparent Pricing */}
+          <section className="space-y-2.5">
+            <h3 className="text-title-md text-on-surface">
+              Room Configurations &amp; Pricing ({property.rooms.length})
+            </h3>
+            {property.rooms.length === 0 ? (
+              <p className="text-body-sm text-on-surface-variant">No room types configured.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {property.rooms.map((r, idx) => (
+                  <div key={r._id || `${r.type}-${idx}`} className="rounded-xl bg-surface-container-low p-3.5 border border-outline-variant/40 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-label-lg text-on-surface font-bold">{r.type}</span>
+                      <span className="text-label-sm px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed">
+                        {r.available} / {r.capacity} beds free
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-body-sm">
+                      <span>Rent: <strong className="text-primary tabular-nums">{formatINR(r.rent)}/mo</strong></span>
+                      <span>Deposit: <strong className="tabular-nums">{formatINR(r.deposit)}</strong></span>
+                    </div>
+                    {r.amenities?.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {r.amenities.map((am) => (
+                          <span key={am} className="px-2 py-0.5 rounded bg-surface-container-lowest text-label-sm text-on-surface-variant">
+                            {am}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Additional Charges & House Rules */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <section className="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-2">
+              <h3 className="text-title-md text-on-surface">Additional Charges</h3>
+              {property.additionalCharges?.length ? (
+                <ul className="space-y-1 text-body-sm">
+                  {property.additionalCharges.map((c, idx) => (
+                    <li key={idx} className="flex justify-between">
+                      <span className="text-on-surface-variant">{c.label}</span>
+                      <strong className="tabular-nums">{formatINR(c.amount)}</strong>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-body-sm text-outline">No extra charges listed.</p>
+              )}
+            </section>
+
+            <section className="rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 space-y-2">
+              <h3 className="text-title-md text-on-surface">House Rules</h3>
+              {property.rules?.length ? (
+                <ul className="list-disc pl-4 space-y-1 text-body-sm text-on-surface-variant">
+                  {property.rules.map((rule, idx) => (
+                    <li key={idx}>{rule}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-body-sm text-outline">No custom rules specified.</p>
+              )}
+            </section>
+          </div>
+        </div>
+
+        {/* Sticky Judgment Footer */}
+        <div className="p-4 sm:p-5 border-t border-outline-variant/40 bg-surface-container-low space-y-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div>
+            <label htmlFor="admin-moderation-note" className="text-label-sm uppercase text-on-surface-variant block mb-1">
+              Admin Review Note (Required for Reject / Suspend)
+            </label>
+            <input
+              id="admin-moderation-note"
+              value={note}
+              onChange={(e) => {
+                setNote(e.target.value);
+                if (noteError) setNoteError('');
+              }}
+              placeholder="e.g. Photos, address, and owner deed verified — OR explain missing/mismatched proof..."
+              className="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-body-sm focus:outline-none focus:border-primary"
+            />
+            {noteError && <p className="text-label-sm text-error mt-1">{noteError}</p>}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-label-md text-on-surface"
+            >
+              Close
+            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => void handleAction('approve')}
+                className="px-4 py-2 rounded-lg bg-tertiary text-on-tertiary text-label-md font-semibold disabled:opacity-50"
+              >
+                {busyAction === 'approve' ? 'Approving...' : 'Approve & Publish'}
+              </button>
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => void handleAction('reject')}
+                className="px-4 py-2 rounded-lg bg-error-container text-on-error-container text-label-md font-semibold disabled:opacity-50"
+              >
+                {busyAction === 'reject' ? 'Rejecting...' : 'Reject'}
+              </button>
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => void handleAction('suspend')}
+                className="px-4 py-2 rounded-lg bg-surface-container-high text-on-surface text-label-md font-semibold disabled:opacity-50"
+              >
+                {busyAction === 'suspend' ? 'Suspending...' : 'Suspend'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Verification, Moderation & Users Queue ──────────────────────────────────
 export function AdminVerificationsPage() {
   const [owners, setOwners] = useState<OwnerProfile[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
   const [users, setUsers] = useState<AuthUser[]>([]);
   const [statusFilter, setStatusFilter] = useState('pending');
+  const [inspectingProperty, setInspectingProperty] = useState<Property | null>(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -68,6 +424,7 @@ export function AdminVerificationsPage() {
           <h1 className="text-headline-lg text-on-surface mt-1">Owner Onboarding &amp; Property Verification Queue</h1>
         </div>
         <select
+          aria-label="Filter queue by verification status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-label-md"
@@ -76,6 +433,7 @@ export function AdminVerificationsPage() {
           <option value="more_info_required">Status: More Info Required</option>
           <option value="approved">Status: Approved</option>
           <option value="rejected">Status: Rejected</option>
+          <option value="all">Status: All</option>
         </select>
       </div>
 
@@ -151,46 +509,101 @@ export function AdminVerificationsPage() {
         {properties.length === 0 ? (
           <p className="text-body-md text-on-surface-variant">No properties in "{statusFilter}" queue.</p>
         ) : (
-          properties.map((p) => (
-            <div key={p._id} className="rounded-xl bg-surface-container-lowest p-5 border border-outline-variant/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-title-md text-on-surface">{p.name}</span>
-                  <StatusPill status={p.verificationStatus} />
+          properties.map((p) => {
+            const owner = typeof p.ownerId === 'object' ? p.ownerId : null;
+            const coverPhoto = p.photoUrls?.[0]?.url;
+            const minRent = p.rooms.length ? Math.min(...p.rooms.map((r) => r.rent)) : 0;
+            return (
+              <div key={p._id} className="rounded-xl bg-surface-container-lowest p-5 border border-outline-variant/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex items-start gap-4 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setInspectingProperty(p)}
+                    aria-label={`View photos and details for ${p.name}`}
+                    className="w-24 h-20 rounded-xl bg-surface-container overflow-hidden shrink-0 border border-outline-variant/40 flex items-center justify-center relative group"
+                  >
+                    {coverPhoto ? (
+                      <img src={coverPhoto} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                    ) : (
+                      <span className="material-symbols-outlined text-outline text-[26px]" aria-hidden="true">apartment</span>
+                    )}
+                    <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-on-surface/75 text-white text-[10px]">
+                      {p.photoUrls?.length || 0} photos
+                    </span>
+                  </button>
+
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-title-md text-on-surface">{p.name}</span>
+                      <StatusPill status={p.verificationStatus} />
+                      {p.ownerProfile && (
+                        <span className="px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant/40 text-label-sm text-on-surface-variant">
+                          Owner KYC: {p.ownerProfile.verificationStatus}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-body-sm text-on-surface-variant">
+                      {p.address}, {p.locality}, {p.city} - {p.pincode} • {p.type.toUpperCase()} ({p.gender})
+                    </p>
+                    <p className="text-body-sm text-on-surface-variant">
+                      Host: <strong className="text-on-surface">{owner?.name || 'Owner'}</strong> ({owner?.mobile || owner?.email || '—'}) •{' '}
+                      {p.rooms.length} room type(s){minRent > 0 ? ` from ${formatINR(minRent)}/mo` : ''}
+                    </p>
+                  </div>
                 </div>
-                <p className="text-body-sm text-on-surface-variant">
-                  {p.address}, {p.locality}, {p.city} • {p.type.toUpperCase()} ({p.gender})
-                </p>
+
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setInspectingProperty(p)}
+                    className="px-3.5 py-2 rounded-lg bg-primary-fixed text-on-primary-fixed font-semibold text-label-md flex items-center gap-1.5"
+                  >
+                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+                    View Details
+                  </button>
+                  <button type="button" onClick={() => void act(() => adminApi.approveProperty(p._id, 'Approved & verified'), 'Property approved')} className="px-3.5 py-2 rounded-lg bg-tertiary text-on-tertiary text-label-md">
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const note = window.prompt('Rejection reason:') || 'Incomplete details';
+                      void act(() => adminApi.rejectProperty(p._id, note), 'Property rejected');
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-error-container text-on-error-container text-label-md"
+                  >
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const note = window.prompt('Suspension reason:') || 'Policy violation';
+                      void act(() => adminApi.suspendProperty(p._id, note), 'Property suspended');
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface text-label-md"
+                  >
+                    Suspend
+                  </button>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => void act(() => adminApi.approveProperty(p._id, 'Approved & verified'), 'Property approved')} className="px-3.5 py-2 rounded-lg bg-tertiary text-on-tertiary text-label-md">
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const note = window.prompt('Rejection reason:') || 'Incomplete details';
-                    void act(() => adminApi.rejectProperty(p._id, note), 'Property rejected');
-                  }}
-                  className="px-3.5 py-2 rounded-lg bg-error-container text-on-error-container text-label-md"
-                >
-                  Reject
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const note = window.prompt('Suspension reason:') || 'Policy violation';
-                    void act(() => adminApi.suspendProperty(p._id, note), 'Property suspended');
-                  }}
-                  className="px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface text-label-md"
-                >
-                  Suspend
-                </button>
-              </div>
-            </div>
-          ))
+            );
+          })
         )}
       </section>
+
+      <PropertyModerationModal
+        property={inspectingProperty}
+        onClose={() => setInspectingProperty(null)}
+        onModerate={async (action, target, note) => {
+          if (action === 'approve') {
+            await act(() => adminApi.approveProperty(target._id, note), 'Property approved');
+          } else if (action === 'reject') {
+            await act(() => adminApi.rejectProperty(target._id, note), 'Property rejected');
+          } else {
+            await act(() => adminApi.suspendProperty(target._id, note), 'Property suspended');
+          }
+        }}
+      />
 
       {/* Users Table */}
       <section className="space-y-3">

@@ -79,6 +79,7 @@ export interface PhotoUrl {
 export interface Property {
   _id: string;
   ownerId: AuthUser | string;
+  ownerProfile?: OwnerProfile | null;
   type: 'pg' | 'hostel';
   name: string;
   description?: string;

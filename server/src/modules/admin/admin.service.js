@@ -18,6 +18,7 @@ const {
 } = require('../../constants/status');
 const { formatDeposit } = require('../deposits/deposits.service');
 const { formatTicket } = require('../support/support.service');
+const { formatProperty } = require('../properties/properties.service');
 const { AppError } = require('../../utils/appError.util');
 const { ErrorCode } = require('../../constants/errorCodes');
 const { getSignedUrl } = require('../../utils/cloudinary.util');
@@ -112,10 +113,21 @@ const toggleUserSuspensionService = async (adminId, userId, suspend, note, req) 
   return user;
 };
 
+const formatOwnerProfileDocs = (profile) => {
+  const obj = profile.toObject ? profile.toObject() : profile;
+  return {
+    ...obj,
+    idDocumentUrl: obj.idDocumentPublicId ? getSignedUrl(obj.idDocumentPublicId) : null,
+    authorityDocumentUrl: obj.authorityDocumentPublicId
+      ? getSignedUrl(obj.authorityDocumentPublicId)
+      : null,
+  };
+};
+
 const getOwnerVerificationQueueService = async (query) => {
   const options = getPaginationOptions(query);
   const statusFilter = query.status || VerificationStatus.PENDING;
-  const filter = { verificationStatus: statusFilter };
+  const filter = statusFilter === 'all' ? {} : { verificationStatus: statusFilter };
 
   const [items, total] = await Promise.all([
     OwnerProfile.find(filter)
@@ -126,18 +138,7 @@ const getOwnerVerificationQueueService = async (query) => {
     OwnerProfile.countDocuments(filter),
   ]);
 
-  const formatted = items.map((p) => {
-    const obj = p.toObject();
-    return {
-      ...obj,
-      idDocumentUrl: obj.idDocumentPublicId ? getSignedUrl(obj.idDocumentPublicId) : null,
-      authorityDocumentUrl: obj.authorityDocumentPublicId
-        ? getSignedUrl(obj.authorityDocumentPublicId)
-        : null,
-    };
-  });
-
-  return { items: formatted, meta: getPaginationMeta(total, options) };
+  return { items: items.map(formatOwnerProfileDocs), meta: getPaginationMeta(total, options) };
 };
 
 const reviewOwnerService = async (adminId, ownerProfileId, status, note, req) => {
@@ -180,16 +181,45 @@ const reviewOwnerService = async (adminId, ownerProfileId, status, note, req) =>
 const getPropertyModerationQueueService = async (query) => {
   const options = getPaginationOptions(query);
   const statusFilter = query.status || VerificationStatus.PENDING;
-  const filter = { isDeleted: false, verificationStatus: statusFilter };
+  const filter =
+    statusFilter === 'all'
+      ? { isDeleted: false }
+      : { isDeleted: false, verificationStatus: statusFilter };
 
-  const [items, total] = await Promise.all([
+  const [rawItems, total] = await Promise.all([
     Property.find(filter)
-      .populate('ownerId', 'name mobile email')
+      .populate('ownerId', 'name mobile email createdAt isVerified isSuspended')
       .sort({ createdAt: 1 })
       .skip((options.page - 1) * options.limit)
       .limit(options.limit),
     Property.countDocuments(filter),
   ]);
+
+  const ownerIds = Array.from(
+    new Set(
+      rawItems
+        .map((p) => (p.ownerId && p.ownerId._id ? String(p.ownerId._id) : String(p.ownerId || '')))
+        .filter(Boolean),
+    ),
+  );
+  const ownerProfiles = ownerIds.length
+    ? await OwnerProfile.find({ userId: { $in: ownerIds } })
+    : [];
+  const profileByUserId = new Map(
+    ownerProfiles.map((prof) => [String(prof.userId), formatOwnerProfileDocs(prof)]),
+  );
+
+  const items = rawItems.map((prop) => {
+    const formatted = formatProperty(prop);
+    const ownerKey =
+      formatted.ownerId && typeof formatted.ownerId === 'object'
+        ? String(formatted.ownerId._id)
+        : String(formatted.ownerId || '');
+    return {
+      ...formatted,
+      ownerProfile: profileByUserId.get(ownerKey) || null,
+    };
+  });
 
   return { items, meta: getPaginationMeta(total, options) };
 };
