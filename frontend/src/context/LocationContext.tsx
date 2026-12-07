@@ -113,17 +113,6 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
   const [detectError, setDetectError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
 
-  // Auto-open live location capture popup on first visit if not previously set or dismissed
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const dismissed = localStorage.getItem(DISMISSED_KEY);
-    if (!saved && !dismissed) {
-      const timer = window.setTimeout(() => setModalOpen(true), 600);
-      return () => window.clearTimeout(timer);
-    }
-    return undefined;
-  }, []);
-
   const persistLocation = (next: LiveLocationData | null) => {
     setLocation(next);
     if (next) {

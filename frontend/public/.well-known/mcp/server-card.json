@@ -4,7 +4,7 @@
   "title": "Roomsplits Verified Student Housing Directory",
   "version": "1.0.0",
   "description": "Public discovery metadata for verified student PGs, hostels, transparent rent ledgers, and ₹9 inspection visits across India on Roomsplits.",
-  "documentationUrl": "https://roomsplits.in/llms.txt",
+  "documentationUrl": "https://www.roomsplits.in/llms.txt",
   "capabilities": {
     "resources": {
       "listChanged": false,
