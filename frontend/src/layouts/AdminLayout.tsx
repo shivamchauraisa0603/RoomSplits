@@ -47,7 +47,7 @@ export function AdminLayout() {
             <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-surface-container-low rounded-lg">
               <span className="w-2 h-2 rounded-full bg-tertiary-container animate-pulse" aria-hidden="true" />
               <span className="text-label-sm text-on-surface-variant">
-                Escrow Rails: <strong className="text-tertiary">Healthy</strong>
+                Payment Rails: <strong className="text-tertiary">Healthy</strong>
               </span>
             </div>
 

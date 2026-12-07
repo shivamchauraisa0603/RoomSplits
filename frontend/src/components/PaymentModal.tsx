@@ -94,7 +94,7 @@ export function PaymentModal() {
             <span>
               {checkout.payment.type === 'visit_fee'
                 ? 'Your ₹9 visit request is only sent to the property owner after this payment succeeds. 100% refundable if the owner cancels.'
-                : 'Your payment is verified before updating escrow custody.'}
+                : 'Your payment is verified before updating your booking confirmation.'}
             </span>
           </div>
 

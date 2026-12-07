@@ -17,11 +17,9 @@ const createVisitSchema = z.object({
   idempotencyKey: z.string().min(8).max(128).optional(),
 });
 
-const payVisitSchema = z.object({
-  razorpayOrderId: z.string().min(1),
-  razorpayPaymentId: z.string().min(1),
-  razorpaySignature: z.string().min(1),
-});
+const { verifyPaymentSchema } = require('../payments/payments.validation');
+
+const payVisitSchema = verifyPaymentSchema;
 
 const cancelVisitSchema = z.object({
   reason: z.string().min(3).max(300).optional(),

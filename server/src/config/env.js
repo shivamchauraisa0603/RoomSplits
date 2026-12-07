@@ -37,6 +37,11 @@ const env = {
   SMTP_PASS: optional('SMTP_PASS', ''),
   SMTP_FROM: optional('SMTP_FROM', ''),
 
+  CASHFREE_APP_ID: optional('CASHFREE_APP_ID', ''),
+  CASHFREE_SECRET_KEY: optional('CASHFREE_SECRET_KEY', ''),
+  CASHFREE_ENV: optional('CASHFREE_ENV', 'sandbox'),
+  CASHFREE_API_VERSION: optional('CASHFREE_API_VERSION', '2023-08-01'),
+
   RAZORPAY_KEY_ID: optional('RAZORPAY_KEY_ID', ''),
   RAZORPAY_KEY_SECRET: optional('RAZORPAY_KEY_SECRET', ''),
   RAZORPAY_WEBHOOK_SECRET: optional('RAZORPAY_WEBHOOK_SECRET', ''),

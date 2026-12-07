@@ -24,10 +24,23 @@ const BookingStatus = Object.freeze({
 
 const PaymentType = Object.freeze({
   VISIT_FEE: 'visit_fee',
+  BOOKING_TOKEN: 'booking_token',
   RENT: 'rent',
   DEPOSIT: 'deposit',
   PLATFORM_FEE: 'platform_fee',
   REFUND: 'refund',
+});
+
+const DirectPaymentPurpose = Object.freeze({
+  MOVE_IN: 'move_in',
+  MONTHLY_RENT: 'monthly_rent',
+  DEPOSIT_TOPUP: 'deposit_topup',
+});
+
+const DirectPaymentStatus = Object.freeze({
+  SUBMITTED_UTR: 'submitted_utr',
+  OWNER_CONFIRMED: 'owner_confirmed',
+  MISMATCH_FLAGGED: 'mismatch_flagged',
 });
 
 const PaymentStatus = Object.freeze({
@@ -74,6 +87,8 @@ module.exports = {
   VisitStatus,
   BookingStatus,
   PaymentType,
+  DirectPaymentPurpose,
+  DirectPaymentStatus,
   PaymentStatus,
   DepositStatus,
   TicketStatus,

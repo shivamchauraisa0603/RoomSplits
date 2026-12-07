@@ -8,7 +8,7 @@ const { sendSuccess } = require('../../utils/apiResponse.util');
 
 const applyOwner = async (req, res, next) => {
   try {
-    const profile = await applyOwnerService(req.user._id, req.body.businessName, req.files);
+    const profile = await applyOwnerService(req.user._id, req.body, req.files, req);
     sendSuccess(res, profile, 200);
   } catch (err) {
     next(err);
@@ -26,11 +26,7 @@ const getOwnerProfile = async (req, res, next) => {
 
 const updateOwnerProfile = async (req, res, next) => {
   try {
-    const profile = await updateOwnerProfileService(
-      req.user._id,
-      req.body.businessName,
-      req.files,
-    );
+    const profile = await updateOwnerProfileService(req.user._id, req.body, req.files, req);
     sendSuccess(res, profile);
   } catch (err) {
     next(err);

@@ -56,7 +56,7 @@ export function AdminDashboardPage() {
       <EmptyState
         icon="gavel"
         title="Ombudsman / Admin Authentication Required"
-        description="Sign in via the Governance & Escrow Tribunal portal to review verifications, disputes, and audit logs."
+        description="Sign in via the Governance & Settlement Tribunal portal to review verifications, disputes, and audit logs."
         action={
           <Link to="/admin/login" className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-label-md">
             Open Ombudsman Sign In

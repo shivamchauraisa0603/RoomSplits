@@ -1,7 +1,7 @@
 {
-  "name": "Roomsplits — Verified Student Housing & Escrow",
+  "name": "Roomsplits — Verified Student Housing & Direct Owner Payment",
   "short_name": "Roomsplits",
-  "description": "Verified student PGs & hostels, ₹9 scheduled inspections, and fiduciary security deposit escrow.",
+  "description": "Verified student PGs & hostels, ₹9 scheduled inspections, and Verified Move-In Checklist & Direct Owner Payment.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

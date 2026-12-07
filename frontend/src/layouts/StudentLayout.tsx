@@ -141,7 +141,7 @@ export function StudentLayout() {
               </span>
             </NavLink>
             <NavLink to="/tenancy" className={navLinkClass}>
-              My Tenancy &amp; Escrow
+              My Tenancy &amp; Checklists
             </NavLink>
             <NavLink to="/support" className={navLinkClass}>
               Support
@@ -324,7 +324,7 @@ export function StudentLayout() {
               <RoomsplitsLogo compact badgeText="Zero Brokerage" />
             </div>
             <p className="text-body-sm text-on-surface-variant mt-2">
-              Verified student PGs &amp; hostels, ₹9 scheduled inspections, and fiduciary security deposit escrow.
+              Verified student PGs &amp; hostels, ₹9 scheduled inspections, and Verified Move-In Checklist &amp; Direct Owner Payment.
             </p>
           </div>
           <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4 text-label-md text-on-surface-variant">

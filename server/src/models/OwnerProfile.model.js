@@ -5,6 +5,11 @@ const OwnerProfileSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
     businessName: { type: String, trim: true },
+    upiId: { type: String, trim: true },
+    bankAccountHolder: { type: String, trim: true },
+    bankAccountNumber: { type: String, trim: true },
+    ifscCode: { type: String, trim: true, uppercase: true },
+    usedFreeTrialKeys: { type: [String], default: [] },
     verificationStatus: {
       type: String,
       enum: Object.values(VerificationStatus),

@@ -1,6 +1,6 @@
 # Roomsplits
 
-> Verified student PGs and hostels across India with zero brokerage, ₹9 scheduled in-person inspections, and escrow-protected security deposits.
+> Verified student PGs and hostels across India with zero brokerage, ₹9 scheduled in-person inspections, and Verified Move-In Checklist & Direct Owner Payment protection.
 
 Roomsplits helps university students discover KYC- and deed-verified paying guest accommodations (PGs) and hostels directly from property owners—eliminating broker commissions and opaque charges.
 
@@ -8,7 +8,7 @@ Roomsplits helps university students discover KYC- and deed-verified paying gues
 - [Explore Verified PGs & Hostels](https://roomsplits.in/): Search verified boys, girls, and co-ed PGs and hostels by city, campus, amenities, and monthly rent.
 - [Compare Properties Side-by-Side](https://roomsplits.in/compare): Compare monthly rent, security deposit, room types, amenities, and house rules across up to 4 residences.
 - [Scheduled ₹9 Visits](https://roomsplits.in/visits): Manage in-person inspection slots backed by instant refund protection if cancelled by the host.
-- [Tenancy & Deposit Escrow Vault](https://roomsplits.in/tenancy): Review co-signed move-in and move-out checklists, rent ledger, and security deposit custody records.
+- [Tenancy & Verified Move-In](https://roomsplits.in/tenancy): Review co-signed move-in and move-out checklists, Direct Owner Payment UPI receipts, and security deposit settlement records.
 
 ## Host & Governance Portals
 - [Owner Host Hub](https://roomsplits.in/owner): Property owner portal for listing PGs/hostels, publishing ₹9 visit slots, and submitting KYC documents.
@@ -16,6 +16,6 @@ Roomsplits helps university students discover KYC- and deed-verified paying gues
 
 ## Policies & Machine Discovery
 - [Privacy Policy](https://roomsplits.in/privacy-policy): Details on account OTP authentication, optional location usage, KYC protection, and DPDP Act compliance.
-- [Terms & Refund Policy](https://roomsplits.in/terms): Platform rules, ₹9 visit cancellation refunds, and deposit escrow dispute guidelines.
+- [Terms & Refund Policy](https://roomsplits.in/terms): Platform rules, ₹9 visit cancellation refunds, and Verified Move-In Checklist & Direct Owner Payment dispute guidelines.
 - [XML Sitemap](https://roomsplits.in/sitemap.xml): Dynamic sitemap of verified PG and hostel detail URLs.
 - [Agentic Resource Discovery Manifest](https://roomsplits.in/.well-known/ard.json): ARD catalog of Roomsplits machine-discoverable resources.

@@ -130,7 +130,7 @@ export function AuthPage() {
               <div className="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30 flex items-start gap-3">
                 <span className="material-symbols-outlined text-tertiary text-[20px]" aria-hidden="true">shield_lock</span>
                 <div>
-                  <p className="text-label-lg text-on-surface">Escrow Deposit Custody</p>
+                  <p className="text-label-lg text-on-surface">Verified Move-In Checklist &amp; Direct Owner Payment</p>
                   <p className="text-body-sm text-on-surface-variant">Co-signed move-in checklists &amp; fair dispute arbitration.</p>
                 </div>
               </div>
@@ -477,7 +477,7 @@ export function AdminLoginPage() {
                 <span>Statutory Access • Ombudsman Desk</span>
               </div>
               <h1 className="text-headline-md sm:text-headline-lg text-on-surface">
-                Governance &amp; Escrow Tribunal Sign In
+                Governance &amp; Settlement Tribunal Sign In
               </h1>
               <p className="text-body-md text-on-surface-variant">
                 Authorized access for Roomsplits compliance officers, property verification auditors, and deposit tribunal arbitrators.
@@ -507,7 +507,7 @@ export function AdminLoginPage() {
 
             <div className="inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/40 text-label-sm text-on-surface-variant">
               <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" />
-              <span>RBI Escrow &amp; Model Tenancy Act Ready</span>
+              <span>Verified Payouts &amp; Model Tenancy Act Ready</span>
             </div>
           </div>
 

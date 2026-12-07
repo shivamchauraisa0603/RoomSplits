@@ -37,6 +37,8 @@ const PropertySchema = new mongoose.Schema(
       default: VerificationStatus.PENDING,
     },
     verifiedBadge: { type: Boolean, default: false },
+    freeTrialBookingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking', default: null },
+    freeTrialConsumed: { type: Boolean, default: false },
     adminNote: { type: String },
     rating: { type: Number, default: 0, min: 0, max: 5 },
     reviewCount: { type: Number, default: 0 },

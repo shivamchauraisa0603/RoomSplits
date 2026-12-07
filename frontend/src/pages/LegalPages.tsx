@@ -6,8 +6,8 @@ export function PrivacyPolicyPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
       <SeoHead
-        title="Privacy Policy | Roomsplits — Verified Student Housing & Escrow"
-        description="Read how Roomsplits collects, protects, and uses account details, Email/Mobile OTPs, optional GPS location, owner KYC documents, and Razorpay escrow payments."
+        title="Privacy Policy | Roomsplits — Verified Student Housing & Direct Owner Payment"
+        description="Read how Roomsplits collects, protects, and uses account details, Email/Mobile OTPs, optional GPS location, owner KYC documents, and Cashfree platform payments."
         canonicalPath="/privacy-policy"
       />
 
@@ -25,7 +25,7 @@ export function PrivacyPolicyPage() {
         <section className="space-y-2.5 text-body-md text-on-surface-variant leading-relaxed">
           <h2 className="text-headline-sm text-on-surface">1. Overview</h2>
           <p>
-            Roomsplits (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) operates a student accommodation discovery, ₹9 scheduled visit, and security-deposit escrow platform. We respect your privacy and process personal data in accordance with applicable Indian data protection laws (including the Digital Personal Data Protection Act, 2023).
+            Roomsplits (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) operates a student accommodation discovery, ₹9 scheduled visit, and Verified Move-In Checklist &amp; Direct Owner Payment platform. We respect your privacy and process personal data in accordance with applicable Indian data protection laws (including the Digital Personal Data Protection Act, 2023).
           </p>
         </section>
 
@@ -45,7 +45,7 @@ export function PrivacyPolicyPage() {
               <strong className="text-on-surface">Bookings, Inspections &amp; Disputes:</strong> Visit slot bookings, move-in/move-out checklist acknowledgements, inspection photos, reviews, and support ticket attachments used for tenancy management and fair deposit arbitration.
             </li>
             <li>
-              <strong className="text-on-surface">Payment Metadata:</strong> Online payments (such as the ₹9 visit shield, rent, and security deposits) are processed through Razorpay. Roomsplits stores payment order IDs, transaction IDs, amounts, and payment statuses—we <strong>never store raw debit/credit card numbers, CVVs, or UPI PINs</strong>.
+              <strong className="text-on-surface">Payment Metadata:</strong> Online platform booking fees and ₹9 visit shield payments are processed through PCI-DSS compliant payment gateways (Cashfree / Razorpay), while monthly rent and security deposits are transferred directly by students to the verified property owner&apos;s UPI/bank account with UTR receipt tracking. Roomsplits stores payment order IDs, UTR references, amounts, and statuses—we <strong>never store raw debit/credit card numbers, CVVs, or UPI PINs</strong>.
             </li>
           </ul>
         </section>
@@ -55,7 +55,7 @@ export function PrivacyPolicyPage() {
           <ul className="list-disc pl-5 space-y-2">
             <li>Deliver single-use 6-digit verification OTPs via email or SMS to authenticate your account securely.</li>
             <li>Verify PG/hostel listings, prevent fake brokerage or scam listings, and manage ₹9 visit confirmations.</li>
-            <li>Maintain tenancy checklists, escrow deposit custody records, and Ombudsman dispute resolution.</li>
+            <li>Maintain Verified Move-In Checklist &amp; Direct Owner Payment records, and Ombudsman dispute resolution.</li>
             <li>Send essential account notifications regarding visit confirmations, bookings, and support tickets.</li>
           </ul>
         </section>
@@ -68,7 +68,7 @@ export function PrivacyPolicyPage() {
           <ul className="list-disc pl-5 space-y-1.5">
             <li><strong className="text-on-surface">MongoDB Atlas &amp; Upstash Redis:</strong> Encrypted cloud database storage, OTP expiry caching, and session validation.</li>
             <li><strong className="text-on-surface">Brevo:</strong> Transactional delivery of 6-digit verification OTP emails.</li>
-            <li><strong className="text-on-surface">Razorpay:</strong> PCI-DSS compliant payment processing and refunds.</li>
+            <li><strong className="text-on-surface">Cashfree Payments / Razorpay:</strong> PCI-DSS compliant payment processing and refunds for platform visit &amp; booking confirmation fees.</li>
             <li><strong className="text-on-surface">Cloudinary:</strong> Hosting property galleries and private signed verification documents.</li>
             <li><strong className="text-on-surface">OpenStreetMap Nominatim:</strong> Converting permitted GPS coordinates into readable city/locality names.</li>
           </ul>
@@ -88,7 +88,7 @@ export function PrivacyPolicyPage() {
             <Link to="/support" className="text-primary font-semibold hover:underline">
               Support &amp; Profile
             </Link>{' '}
-            page. You may also request access, correction, or deletion of your account data (subject to statutory transaction/escrow audit record obligations) by opening a support ticket or emailing{' '}
+            page. You may also request access, correction, or deletion of your account data (subject to statutory transaction/audit record obligations) by opening a support ticket or emailing{' '}
             <a href="mailto:support@roomsplits.com" className="text-primary font-semibold hover:underline">
               support@roomsplits.com
             </a>
@@ -114,14 +114,14 @@ export function TermsPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
       <SeoHead
         title="Terms of Service & Refund Policy | Roomsplits"
-        description="Roomsplits Terms of Service, ₹9 Anti-Scam Visit Shield refund rules, and student security deposit escrow arbitration guidelines."
+        description="Roomsplits Terms of Service, ₹9 Anti-Scam Visit Shield refund rules, and Verified Move-In Checklist & Direct Owner Payment dispute guidelines."
         canonicalPath="/terms"
       />
 
       <article className="rounded-2xl bg-surface-container-lowest border border-outline-variant/40 shadow-lg p-6 sm:p-10 space-y-8">
         <header className="space-y-2 border-b border-outline-variant/30 pb-6">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm uppercase tracking-wider">
-            Platform Terms &amp; Escrow Rules
+            Platform Terms &amp; Direct Payment Rules
           </div>
           <h1 className="text-headline-lg text-on-surface">Terms of Service &amp; Refund Policy</h1>
           <p className="text-body-sm text-on-surface-variant">
@@ -143,7 +143,7 @@ export function TermsPage() {
               Students pay a ₹9 anti-scam verification token to reserve a confirmed in-person inspection slot. A visit request is only forwarded to the owner once payment is verified.
             </li>
             <li>
-              <strong className="text-on-surface">100% Refund on Host Cancellation:</strong> If an owner cancels or fails to honor a confirmed visit slot, the ₹9 visit fee is eligible for full refund to the original payment source via Razorpay (typically settled in 5–7 business days).
+              <strong className="text-on-surface">100% Refund on Host Cancellation:</strong> If an owner cancels or fails to honor a confirmed visit slot, the ₹9 visit fee is eligible for full refund to the original payment source via Cashfree / Razorpay (typically settled in 5–7 business days).
             </li>
             <li>
               Students may reschedule a visit slot in advance from the{' '}
@@ -156,9 +156,9 @@ export function TermsPage() {
         </section>
 
         <section className="space-y-2.5 text-body-md text-on-surface-variant leading-relaxed">
-          <h2 className="text-headline-sm text-on-surface">3. Deposit Escrow &amp; Move-In/Move-Out Arbitration</h2>
+          <h2 className="text-headline-sm text-on-surface">3. Verified Move-In Checklist &amp; Direct Owner Payment</h2>
           <p>
-            Security deposits paid through Roomsplits are tracked in escrow custody alongside time-stamped move-in and move-out inspection checklists. Owners propose itemized settlements at move-out; students can approve or raise a formal dispute with photo/document evidence for review by the Roomsplits Governance Ombudsman.
+            Rent and security deposits are paid directly by students to the verified property owner&apos;s UPI ID or bank account after booking confirmation, with UTR references and payment screenshots logged on Roomsplits alongside time-stamped move-in and move-out inspection checklists. Owners propose itemized settlements at move-out; students can approve or raise a formal dispute with photo/document evidence for review by the Roomsplits Governance Ombudsman.
           </p>
         </section>
 

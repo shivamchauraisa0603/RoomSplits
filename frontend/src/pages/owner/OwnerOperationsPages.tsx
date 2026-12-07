@@ -181,59 +181,184 @@ export function OwnerBookingsPage() {
             const stu = typeof b.studentId === 'object' ? b.studentId : null;
             const prop = typeof b.propertyId === 'object' ? b.propertyId : null;
             return (
-              <div key={b._id} className="rounded-xl bg-surface-container-lowest p-5 border border-outline-variant/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-title-md text-on-surface">
-                      {stu?.name || stu?.mobile || 'Student'} — {prop?.name || 'Property'}
-                    </h2>
-                    <StatusPill status={b.status} />
+              <div key={b._id} className="rounded-xl bg-surface-container-lowest p-5 border border-outline-variant/40 flex flex-col gap-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-title-md text-on-surface">
+                        {stu?.name || stu?.mobile || 'Student'} — {prop?.name || 'Property'}
+                      </h2>
+                      <StatusPill status={b.status} />
+                      {b.isCommissionWaived ? (
+                        <span className="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-label-sm font-semibold">
+                          1st Student Free (₹0 Commission)
+                        </span>
+                      ) : b.commissionAmount ? (
+                        <span className="px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-label-sm">
+                          Platform Token ({formatINR(b.commissionAmount)}): {b.commissionPaid ? 'Paid' : 'Pending'}
+                        </span>
+                      ) : null}
+                      {b.ownerDirectDueAmount ? (
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-label-sm font-semibold ${
+                            b.ownerDirectPaid
+                              ? 'bg-tertiary-fixed text-on-tertiary-fixed'
+                              : 'bg-secondary-fixed text-on-secondary-fixed'
+                          }`}
+                        >
+                          Direct to You ({formatINR(b.ownerDirectDueAmount)}): {b.ownerDirectPaid ? 'Confirmed' : 'Awaiting UTR'}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="text-body-sm text-on-surface-variant mt-1">
+                      Room: <strong>{b.roomType}</strong> • Rent: {formatINR(b.rentAmount)}/mo • Deposit: {formatINR(b.depositAmount)} • Check-in: {formatDate(b.checkInDate)}
+                    </p>
                   </div>
-                  <p className="text-body-sm text-on-surface-variant mt-1">
-                    Room: <strong>{b.roomType}</strong> • Rent: {formatINR(b.rentAmount)}/mo • Deposit: {formatINR(b.depositAmount)} • Check-in: {formatDate(b.checkInDate)}
-                  </p>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {b.status === 'pending' && (
-                    <>
-                      <button type="button" onClick={() => void act(() => bookingsApi.acceptOwner(b._id), 'Booking accepted')} className="px-3.5 py-2 rounded-lg bg-tertiary text-on-tertiary text-label-md">
-                        Accept
-                      </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {b.status === 'pending' && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={Boolean((b.commissionAmount || 0) > 0 && !b.commissionPaid)}
+                          title={
+                            (b.commissionAmount || 0) > 0 && !b.commissionPaid
+                              ? 'Student must complete the 40% booking confirmation fee first'
+                              : 'Accept booking'
+                          }
+                          onClick={() => void act(() => bookingsApi.acceptOwner(b._id), 'Booking accepted')}
+                          className="px-3.5 py-2 rounded-lg bg-tertiary text-on-tertiary text-label-md disabled:opacity-50"
+                        >
+                          Accept
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const reason = window.prompt('Rejection reason:') || 'Room unavailable';
+                            void act(() => bookingsApi.rejectOwner(b._id, reason), 'Booking rejected');
+                          }}
+                          className="px-3.5 py-2 rounded-lg bg-error-container text-on-error-container text-label-md"
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
+                    {b.status === 'accepted' && (
                       <button
                         type="button"
-                        onClick={() => {
-                          const reason = window.prompt('Rejection reason:') || 'Room unavailable';
-                          void act(() => bookingsApi.rejectOwner(b._id, reason), 'Booking rejected');
-                        }}
-                        className="px-3.5 py-2 rounded-lg bg-error-container text-on-error-container text-label-md"
+                        disabled={!b.ownerDirectPaid}
+                        title={
+                          !b.ownerDirectPaid
+                            ? 'Confirm receipt of the student direct UPI/bank move-in payment below before checking in'
+                            : 'Check in student'
+                        }
+                        onClick={() =>
+                          void act(
+                            () => bookingsApi.checkInOwner(b._id),
+                            'Checked in & Verified Deposit Record Created',
+                          )
+                        }
+                        className="px-3.5 py-2 rounded-lg bg-primary text-on-primary text-label-md disabled:opacity-50"
                       >
-                        Reject
+                        Check In Student
                       </button>
-                    </>
-                  )}
-                  {b.status === 'accepted' && (
-                    <button type="button" onClick={() => void act(() => bookingsApi.checkInOwner(b._id), 'Checked in & Deposit Escrow Created')} className="px-3.5 py-2 rounded-lg bg-primary text-on-primary text-label-md">
-                      Check In Student
-                    </button>
-                  )}
-                  {b.status === 'checked_in' && (
-                    <button type="button" onClick={() => void act(() => bookingsApi.checkOutOwner(b._id), 'Student checked out')} className="px-3.5 py-2 rounded-lg bg-secondary-container text-on-secondary text-label-md">
-                      Check Out Student
-                    </button>
-                  )}
-                  <label className="px-3.5 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-label-md cursor-pointer">
-                    Upload Agreement
-                    <input
-                      type="file"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) void act(() => bookingsApi.uploadAgreement(b._id, f), 'Agreement uploaded');
-                      }}
-                    />
-                  </label>
+                    )}
+                    {b.status === 'checked_in' && (
+                      <button type="button" onClick={() => void act(() => bookingsApi.checkOutOwner(b._id), 'Student checked out')} className="px-3.5 py-2 rounded-lg bg-secondary-container text-on-secondary text-label-md">
+                        Check Out Student
+                      </button>
+                    )}
+                    <label className="px-3.5 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-label-md cursor-pointer">
+                      Upload Agreement
+                      <input
+                        type="file"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void act(() => bookingsApi.uploadAgreement(b._id, f), 'Agreement uploaded');
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
+
+                {b.directPayments && b.directPayments.length > 0 && (
+                  <div className="pt-3 border-t border-outline-variant/30 space-y-2">
+                    <div className="text-label-sm uppercase text-outline">
+                      Student → Owner Direct UPI / Bank Receipts ({b.directPayments.length})
+                    </div>
+                    <div className="space-y-2">
+                      {b.directPayments.map((dp) => (
+                        <div
+                          key={dp._id}
+                          className="rounded-lg bg-surface-container-low p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-body-sm"
+                        >
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <strong className="tabular-nums">{formatINR(dp.amount)}</strong>
+                              <span className="uppercase text-label-sm text-primary">
+                                {dp.purpose.replace('_', ' ')}
+                                {dp.billingMonth ? ` (${dp.billingMonth})` : ''}
+                              </span>
+                              <StatusPill status={dp.status} />
+                            </div>
+                            <div className="text-on-surface-variant text-xs mt-0.5">
+                              UTR: <span className="font-mono font-semibold text-on-surface">{dp.utrNumber}</span> •{' '}
+                              {formatDateTime(dp.createdAt)}
+                              {dp.proofUrl && (
+                                <>
+                                  {' • '}
+                                  <a
+                                    href={dp.proofUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-primary font-semibold hover:underline"
+                                  >
+                                    View Receipt Screenshot
+                                  </a>
+                                </>
+                              )}
+                            </div>
+                            {dp.studentNote && <div className="text-xs text-on-surface-variant">Note: {dp.studentNote}</div>}
+                            {dp.ownerNote && <div className="text-xs text-error">Owner note: {dp.ownerNote}</div>}
+                          </div>
+
+                          {dp.status === 'submitted_utr' && (
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void act(
+                                    () => bookingsApi.confirmDirectPayment(dp._id, 'Verified in bank statement'),
+                                    'Direct payment confirmed!',
+                                  )
+                                }
+                                className="px-3 py-1.5 rounded-lg bg-tertiary text-on-tertiary text-label-sm font-semibold"
+                              >
+                                Confirm Received
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const reason = window.prompt('Reason for flagging (e.g., UTR not found in bank statement):');
+                                  if (reason && reason.trim().length >= 3) {
+                                    void act(
+                                      () => bookingsApi.flagDirectPayment(dp._id, reason.trim()),
+                                      'Payment flagged as mismatch',
+                                    );
+                                  }
+                                }}
+                                className="px-3 py-1.5 rounded-lg bg-error-container text-on-error-container text-label-sm font-semibold"
+                              >
+                                Flag Mismatch
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -420,7 +545,7 @@ export function OwnerDepositsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <span className="text-label-sm text-primary uppercase tracking-widest">Escrow &amp; Settlements</span>
+        <span className="text-label-sm text-primary uppercase tracking-widest">Verified Move-In &amp; Settlements</span>
         <h1 className="text-headline-lg text-on-surface mt-1">Deposit Settlement &amp; Payout Records</h1>
       </div>
 
@@ -505,6 +630,10 @@ export function OwnerVerificationPage() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<OwnerProfile | null>(null);
   const [businessName, setBusinessName] = useState('');
+  const [upiId, setUpiId] = useState('');
+  const [bankAccountHolder, setBankAccountHolder] = useState('');
+  const [bankAccountNumber, setBankAccountNumber] = useState('');
+  const [ifscCode, setIfscCode] = useState('');
   const [idDoc, setIdDoc] = useState<File | undefined>();
   const [authDoc, setAuthDoc] = useState<File | undefined>();
   const [error, setError] = useState('');
@@ -517,6 +646,10 @@ export function OwnerVerificationPage() {
       const p = await ownersApi.getProfile();
       setProfile(p);
       setBusinessName(p.businessName || '');
+      setUpiId(p.upiId || '');
+      setBankAccountHolder(p.bankAccountHolder || '');
+      setBankAccountNumber(p.bankAccountNumber || '');
+      setIfscCode(p.ifscCode || '');
     } catch {
       // Profile might not exist yet
     }
@@ -532,12 +665,25 @@ export function OwnerVerificationPage() {
     setError('');
     setSuccess('');
     try {
+      const payload = {
+        businessName,
+        upiId: upiId.trim(),
+        bankAccountHolder: bankAccountHolder.trim(),
+        bankAccountNumber: bankAccountNumber.trim(),
+        ifscCode: ifscCode.trim().toUpperCase(),
+        idDocument: idDoc,
+        authorityDocument: authDoc,
+      };
       const updated =
         profile && profile.idDocumentUrl
-          ? await ownersApi.updateProfile({ businessName, idDocument: idDoc, authorityDocument: authDoc })
-          : await ownersApi.apply({ businessName, idDocument: idDoc, authorityDocument: authDoc });
+          ? await ownersApi.updateProfile(payload)
+          : await ownersApi.apply(payload);
       setProfile(updated);
-      setSuccess('KYC documents submitted for Admin verification.');
+      setSuccess(
+        updated.verificationStatus === 'pending'
+          ? 'KYC & payout details submitted for Admin verification.'
+          : 'KYC & payout profile updated.',
+      );
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
@@ -549,7 +695,7 @@ export function OwnerVerificationPage() {
     <div className="max-w-3xl space-y-6">
       <div>
         <span className="text-label-sm text-primary uppercase tracking-widest">Host Onboarding</span>
-        <h1 className="text-headline-lg text-on-surface mt-1">Owner KYC &amp; Property Authority Verification</h1>
+        <h1 className="text-headline-lg text-on-surface mt-1">Owner KYC &amp; Direct Payout Verification</h1>
       </div>
 
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
@@ -579,6 +725,64 @@ export function OwnerVerificationPage() {
             className="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-outline-variant/50"
           />
         </div>
+
+        <div className="rounded-xl bg-primary-fixed/30 border border-primary/20 p-4 space-y-3">
+          <div>
+            <h2 className="text-title-sm text-on-surface">Verified Student → Owner Direct Payment Details</h2>
+            <p className="text-xs text-on-surface-variant mt-0.5">
+              Students scan your QR or pay your UPI/Bank directly for remaining rent &amp; security deposits.{' '}
+              {profile?.verificationStatus === 'approved' && (
+                <strong className="text-error">
+                  Editing UPI/Bank details automatically resets KYC to Pending until Admin re-approves.
+                </strong>
+              )}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-label-sm uppercase text-on-surface-variant block mb-1">UPI ID *</label>
+              <input
+                required
+                value={upiId}
+                onChange={(e) => setUpiId(e.target.value)}
+                placeholder="hostelname@okicici"
+                className="w-full h-11 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 font-mono text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-label-sm uppercase text-on-surface-variant block mb-1">Bank Account Holder Name *</label>
+              <input
+                required
+                value={bankAccountHolder}
+                onChange={(e) => setBankAccountHolder(e.target.value)}
+                placeholder="Legal / Business Account Name"
+                className="w-full h-11 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-label-sm uppercase text-on-surface-variant block mb-1">Bank Account Number *</label>
+              <input
+                required
+                value={bankAccountNumber}
+                onChange={(e) => setBankAccountNumber(e.target.value)}
+                placeholder="9 to 18 digit account number"
+                className="w-full h-11 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 font-mono text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-label-sm uppercase text-on-surface-variant block mb-1">IFSC Code *</label>
+              <input
+                required
+                maxLength={11}
+                value={ifscCode}
+                onChange={(e) => setIfscCode(e.target.value.toUpperCase())}
+                placeholder="ICIC0001234"
+                className="w-full h-11 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 font-mono text-sm uppercase"
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="text-label-sm uppercase text-on-surface-variant block mb-1">Identity Document (Aadhaar / PAN)</label>

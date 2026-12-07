@@ -3,8 +3,10 @@ export type Role = 'student' | 'owner' | 'admin';
 export type VerificationStatus = 'pending' | 'approved' | 'rejected' | 'more_info_required';
 export type VisitStatus = 'pending' | 'confirmed' | 'rescheduled' | 'cancelled' | 'completed';
 export type BookingStatus = 'pending' | 'accepted' | 'rejected' | 'cancelled' | 'checked_in' | 'completed';
-export type PaymentType = 'visit_fee' | 'rent' | 'deposit' | 'platform_fee' | 'refund';
+export type PaymentType = 'visit_fee' | 'booking_token' | 'rent' | 'deposit' | 'platform_fee' | 'refund';
 export type PaymentStatus = 'pending' | 'captured' | 'failed' | 'refunded' | 'partially_refunded';
+export type DirectPaymentPurpose = 'move_in' | 'monthly_rent' | 'deposit_topup';
+export type DirectPaymentStatus = 'submitted_utr' | 'owner_confirmed' | 'mismatch_flagged';
 export type DepositStatus = 'held' | 'settlement_proposed' | 'disputed' | 'settled' | 'refunded';
 export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
 export type TicketCategory = 'visit' | 'booking' | 'payment' | 'deposit' | 'listing' | 'other';
@@ -47,6 +49,10 @@ export interface OwnerProfile {
   _id: string;
   userId: AuthUser | string;
   businessName?: string;
+  upiId?: string;
+  bankAccountHolder?: string;
+  bankAccountNumber?: string;
+  ifscCode?: string;
   verificationStatus: VerificationStatus;
   adminReviewNote?: string;
   idDocumentUrl?: string | null;
@@ -54,6 +60,46 @@ export interface OwnerProfile {
   reviewedAt?: string;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface OwnerPayoutInfo {
+  businessName?: string;
+  upiId?: string | null;
+  bankAccountHolder?: string | null;
+  bankAccountMasked?: string | null;
+  bankAccountNumber?: string | null;
+  ifscCode?: string | null;
+}
+
+export interface DirectPayment {
+  _id: string;
+  bookingId: string;
+  propertyId: Property | string;
+  studentId: AuthUser | string;
+  ownerId: AuthUser | string;
+  purpose: DirectPaymentPurpose;
+  billingMonth?: string;
+  amount: number;
+  ownerUpiId?: string;
+  utrNumber: string;
+  proofUrl?: string | null;
+  status: DirectPaymentStatus;
+  studentNote?: string;
+  ownerNote?: string;
+  confirmedAt?: string;
+  createdAt: string;
+}
+
+export interface BookingQuote {
+  propertyId: string;
+  roomType: string;
+  rentAmount: number;
+  depositAmount: number;
+  isCommissionWaived: boolean;
+  commissionRate: number;
+  commissionAmount: number;
+  ownerDirectDueAmount: number;
+  ownerVerifiedPayoutReady: boolean;
 }
 
 export interface RoomTypeItem {
@@ -145,6 +191,15 @@ export interface Booking {
   checkedOutAt?: string;
   rentAmount: number;
   depositAmount: number;
+  isCommissionWaived?: boolean;
+  commissionRate?: number;
+  commissionAmount?: number;
+  commissionPaid?: boolean;
+  commissionPaymentId?: string;
+  ownerDirectDueAmount?: number;
+  ownerDirectPaid?: boolean;
+  ownerPayout?: OwnerPayoutInfo | null;
+  directPayments?: DirectPayment[];
   agreementUrl?: string | null;
   rejectionReason?: string;
   createdAt: string;
@@ -163,6 +218,11 @@ export interface Payment {
   providerPaymentId?: string;
   refEntityType?: string;
   refEntityId?: string;
+  metadata?: {
+    paymentSessionId?: string;
+    cashfreeMode?: 'sandbox' | 'production';
+    devSimulated?: boolean;
+  };
   createdAt: string;
 }
 

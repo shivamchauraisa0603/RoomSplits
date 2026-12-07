@@ -6,7 +6,10 @@ import type {
   AuditLog,
   AuthUser,
   Booking,
+  BookingQuote,
   Deposit,
+  DirectPayment,
+  DirectPaymentPurpose,
   Inspection,
   InspectionChecklistItem,
   InspectionType,
@@ -264,7 +267,12 @@ export const visitsApi = {
   create: (payload: { propertyId: string; slotId: string; idempotencyKey?: string }) =>
     api.post<ApiResponse<{ visitRequest: VisitRequest; payment: Payment }>>('/visits', payload).then((r) => r.data.data),
 
-  pay: (id: string, payload: { razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string }) =>
+  pay: (
+    id: string,
+    payload:
+      | { provider?: 'cashfree'; cashfreeOrderId: string; providerOrderId?: string }
+      | { razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string },
+  ) =>
     api.post<ApiResponse<VisitRequest>>(`/visits/${id}/pay`, payload).then((r) => r.data.data),
 
   listMine: (params?: { status?: string; page?: number; limit?: number }) =>
@@ -294,6 +302,9 @@ export const visitsApi = {
 
 // ─── Bookings ────────────────────────────────────────────────────────────────
 export const bookingsApi = {
+  getQuote: (propertyId: string, roomType?: string) =>
+    api.get<ApiResponse<BookingQuote>>('/bookings/quote', { params: { propertyId, roomType } }).then((r) => r.data.data),
+
   create: (payload: { propertyId: string; roomType: string; checkInDate?: string }) =>
     api.post<ApiResponse<Booking>>('/bookings', payload).then((r) => r.data.data),
 
@@ -326,20 +337,53 @@ export const bookingsApi = {
     fd.append('agreement', file);
     return api.post<ApiResponse<Booking>>(`/bookings/${id}/upload-agreement`, fd).then((r) => r.data.data);
   },
+
+  listDirectPayments: (bookingId: string) =>
+    api.get<ApiResponse<DirectPayment[]>>(`/bookings/${bookingId}/direct-payments`).then((r) => r.data.data),
+
+  submitDirectPayment: (
+    bookingId: string,
+    payload: {
+      purpose: DirectPaymentPurpose;
+      utrNumber: string;
+      billingMonth?: string;
+      amount?: number;
+      studentNote?: string;
+      proofFile?: File;
+    },
+  ) => {
+    const fd = new FormData();
+    fd.append('purpose', payload.purpose);
+    fd.append('utrNumber', payload.utrNumber);
+    if (payload.billingMonth) fd.append('billingMonth', payload.billingMonth);
+    if (payload.amount !== undefined) fd.append('amount', String(payload.amount));
+    if (payload.studentNote) fd.append('studentNote', payload.studentNote);
+    if (payload.proofFile) fd.append('proof', payload.proofFile);
+    return api.post<ApiResponse<DirectPayment>>(`/bookings/${bookingId}/direct-payments`, fd).then((r) => r.data.data);
+  },
+
+  confirmDirectPayment: (directPaymentId: string, note?: string) =>
+    api.post<ApiResponse<DirectPayment>>(`/bookings/owner/direct-payments/${directPaymentId}/confirm`, { note }).then((r) => r.data.data),
+
+  flagDirectPayment: (directPaymentId: string, reason: string) =>
+    api.post<ApiResponse<DirectPayment>>(`/bookings/owner/direct-payments/${directPaymentId}/flag`, { reason }).then((r) => r.data.data),
 };
 
 // ─── Payments ────────────────────────────────────────────────────────────────
 export const paymentsApi = {
   createOrder: (payload: {
     type: PaymentType;
-    amount: number;
+    amount?: number;
     refEntityType?: 'VisitRequest' | 'Booking' | 'Deposit';
     refEntityId?: string;
     idempotencyKey?: string;
   }) => api.post<ApiResponse<Payment>>('/payments/create-order', payload).then((r) => r.data.data),
 
-  verify: (payload: { razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string }) =>
-    api.post<ApiResponse<Payment>>('/payments/verify', payload).then((r) => r.data.data),
+  verify: (
+    payload:
+      | { provider?: 'cashfree'; cashfreeOrderId: string; providerOrderId?: string }
+      | { razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string },
+  ) => api.post<ApiResponse<Payment>>('/payments/verify', payload).then((r) => r.data.data),
 
   listMine: (params?: { page?: number; limit?: number }) =>
     api.get<ApiResponse<Payment[]>>('/payments', { params }).then(unwrapList),
@@ -425,9 +469,21 @@ export const supportApi = {
 
 // ─── Owners ──────────────────────────────────────────────────────────────────
 export const ownersApi = {
-  apply: (payload: { businessName?: string; idDocument?: File; authorityDocument?: File }) => {
+  apply: (payload: {
+    businessName?: string;
+    upiId?: string;
+    bankAccountHolder?: string;
+    bankAccountNumber?: string;
+    ifscCode?: string;
+    idDocument?: File;
+    authorityDocument?: File;
+  }) => {
     const fd = new FormData();
     if (payload.businessName) fd.append('businessName', payload.businessName);
+    if (payload.upiId) fd.append('upiId', payload.upiId);
+    if (payload.bankAccountHolder) fd.append('bankAccountHolder', payload.bankAccountHolder);
+    if (payload.bankAccountNumber) fd.append('bankAccountNumber', payload.bankAccountNumber);
+    if (payload.ifscCode) fd.append('ifscCode', payload.ifscCode);
     if (payload.idDocument) fd.append('idDocument', payload.idDocument);
     if (payload.authorityDocument) fd.append('authorityDocument', payload.authorityDocument);
     return api.post<ApiResponse<OwnerProfile>>('/owners/apply', fd).then((r) => r.data.data);
@@ -436,9 +492,21 @@ export const ownersApi = {
   getProfile: () =>
     api.get<ApiResponse<OwnerProfile>>('/owners/me/profile').then((r) => r.data.data),
 
-  updateProfile: (payload: { businessName?: string; idDocument?: File; authorityDocument?: File }) => {
+  updateProfile: (payload: {
+    businessName?: string;
+    upiId?: string;
+    bankAccountHolder?: string;
+    bankAccountNumber?: string;
+    ifscCode?: string;
+    idDocument?: File;
+    authorityDocument?: File;
+  }) => {
     const fd = new FormData();
     if (payload.businessName) fd.append('businessName', payload.businessName);
+    if (payload.upiId) fd.append('upiId', payload.upiId);
+    if (payload.bankAccountHolder) fd.append('bankAccountHolder', payload.bankAccountHolder);
+    if (payload.bankAccountNumber) fd.append('bankAccountNumber', payload.bankAccountNumber);
+    if (payload.ifscCode) fd.append('ifscCode', payload.ifscCode);
     if (payload.idDocument) fd.append('idDocument', payload.idDocument);
     if (payload.authorityDocument) fd.append('authorityDocument', payload.authorityDocument);
     return api.patch<ApiResponse<OwnerProfile>>('/owners/me/profile', fd).then((r) => r.data.data);
@@ -494,6 +562,9 @@ export const adminApi = {
 
   listPayments: (params?: { status?: string; type?: string; page?: number; limit?: number }) =>
     api.get<ApiResponse<Payment[]>>('/admin/payments', { params }).then(unwrapList),
+
+  listDirectPayments: (params?: { status?: string; purpose?: string; page?: number; limit?: number }) =>
+    api.get<ApiResponse<DirectPayment[]>>('/admin/direct-payments', { params }).then(unwrapList),
 
   listDeposits: (params?: { status?: string; page?: number; limit?: number }) =>
     api.get<ApiResponse<Deposit[]>>('/admin/deposits', { params }).then(unwrapList),

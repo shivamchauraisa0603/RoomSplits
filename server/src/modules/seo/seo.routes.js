@@ -134,7 +134,7 @@ seoRouter.get('/home', async (req, res, next) => {
       ? `Verified Student PGs & Hostels in ${city} | Zero Brokerage — Roomsplits`
       : 'Roomsplits — Verified Student PGs & Hostels Near Campus | Zero Brokerage';
     const description = city
-      ? `Browse verified boys, girls & co-ed PGs and student hostels in ${city}. Zero brokerage, transparent room rents, ₹9 visit shield, and deposit escrow.`
+      ? `Browse verified boys, girls & co-ed PGs and student hostels in ${city}. Zero brokerage, transparent room rents, ₹9 visit shield, and verified move-in checklist & direct owner payment.`
       : 'Find verified student PGs & hostels across India with zero brokerage. Book ₹9 in-person inspections, compare transparent rents, and protect security deposits.';
     const canonical = city ? `${SITE_URL}/?city=${encodeURIComponent(city)}` : `${SITE_URL}/`;
 
@@ -236,7 +236,7 @@ seoRouter.get('/property/:id', async (req, res, next) => {
     const description =
       prop.description && prop.description.trim().length > 20
         ? `${prop.description.trim().slice(0, 145)} Book ₹9 verified tour on Roomsplits.`
-        : `${genderLabel} ${typeLabel} in ${prop.locality}, ${prop.city}. Starting at ₹${minRent}/month with zero brokerage, ₹9 in-person inspection, and deposit escrow protection.`;
+        : `${genderLabel} ${typeLabel} in ${prop.locality}, ${prop.city}. Starting at ₹${minRent}/month with zero brokerage, ₹9 in-person inspection, and verified move-in checklist & direct owner payment.`;
 
     const jsonLd = {
       '@context': 'https://schema.org',

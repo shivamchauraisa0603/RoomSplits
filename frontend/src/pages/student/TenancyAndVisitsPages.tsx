@@ -9,6 +9,7 @@ import {
   formatINR,
   openRazorpayCheckout,
 } from '../../components/Common';
+import { DirectOwnerPayCard } from '../../components/DirectOwnerPayCard';
 import { SeoHead } from '../../components/SeoHead';
 import { useAuth } from '../../context/AuthContext';
 import { useLocationContext } from '../../context/LocationContext';
@@ -264,7 +265,7 @@ export function VisitsPage() {
   );
 }
 
-// ─── Student Tenancy, Inspections & Deposit Escrow Vault ─────────────────────
+// ─── Student Tenancy, Verified Move-In Checklist & Direct Owner Payment ──────
 export function TenancyPage() {
   const { user } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -360,6 +361,34 @@ export function TenancyPage() {
     }
   };
 
+  const handlePayBookingToken = async (b: Booking) => {
+    setError('');
+    try {
+      const payment = await paymentsApi.createOrder({
+        type: 'booking_token',
+        refEntityType: 'Booking',
+        refEntityId: b._id,
+      });
+      openRazorpayCheckout(payment, {
+        title: '40% Booking Confirmation Fee',
+        description: `Roomsplits platform booking fee for ${b.roomType}`,
+        prefill: { name: user?.name, email: user?.email, contact: user?.mobile },
+        onSuccess: async (res) => {
+          try {
+            await paymentsApi.verify(res);
+            setSuccess('Booking confirmation fee paid! Now complete direct UPI/Bank transfer to owner.');
+            await load();
+          } catch (err) {
+            setError(extractErrorMessage(err));
+          }
+        },
+        onFailure: (msg) => setError(msg),
+      });
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    }
+  };
+
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reviewForm) return;
@@ -377,7 +406,7 @@ export function TenancyPage() {
       <div className="max-w-4xl mx-auto px-4 py-12">
         <EmptyState
           icon="shield_lock"
-          title="Sign in to view My Tenancy & Deposit Escrow"
+          title="Sign in to view My Tenancy & Verified Move-In"
           description="Track active bookings, move-in/move-out inspection checklists, and refundable security deposits."
           action={<Link to="/login" className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-label-md">Sign In</Link>}
         />
@@ -387,9 +416,9 @@ export function TenancyPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 lg:px-10 py-8 space-y-8">
-      <SeoHead title="My Tenancy & Deposit Escrow Vault | Roomsplits" canonicalPath="/tenancy" noIndex />
+      <SeoHead title="My Tenancy & Verified Move-In Checklist | Roomsplits" canonicalPath="/tenancy" noIndex />
       <div>
-        <span className="text-label-sm text-primary uppercase tracking-widest">Escrow Custody &amp; Evidence Vault</span>
+        <span className="text-label-sm text-primary uppercase tracking-widest">Verified Move-In Checklist &amp; Direct Owner Payment</span>
         <h1 className="text-headline-lg text-on-surface mt-1">Tenancy Stay Tracker &amp; Inspection Evidence Vault</h1>
       </div>
 
@@ -421,12 +450,26 @@ export function TenancyPage() {
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-headline-sm text-on-surface">{prop?.name || 'Booking'} — {b.roomType}</h3>
                           <StatusPill status={b.status} />
+                          {b.isCommissionWaived && (
+                            <span className="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-label-sm font-semibold">
+                              1st Student Free (₹0 Commission)
+                            </span>
+                          )}
                         </div>
                         <p className="text-body-sm text-on-surface-variant mt-1">
                           Rent: <strong>{formatINR(b.rentAmount)}/mo</strong> • Deposit: <strong>{formatINR(b.depositAmount)}</strong> • Check-in: {formatDate(b.checkInDate)}
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-2">
+                        {b.status === 'pending' && !b.commissionPaid && (b.commissionAmount || 0) > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => void handlePayBookingToken(b)}
+                            className="px-4 py-2 rounded-lg bg-primary text-on-primary text-label-md font-semibold"
+                          >
+                            Pay 40% Booking Token ({formatINR(b.commissionAmount || 0)})
+                          </button>
+                        )}
                         {b.agreementUrl && (
                           <a
                             href={b.agreementUrl}
@@ -457,6 +500,19 @@ export function TenancyPage() {
                         )}
                       </div>
                     </div>
+
+                    {/* Direct Owner Payment Card (UPI QR + 1-Tap Pay + UTR Submission) */}
+                    {['pending', 'accepted', 'checked_in'].includes(b.status) &&
+                      (b.commissionPaid || b.isCommissionWaived) && (
+                        <DirectOwnerPayCard
+                          booking={b}
+                          onUpdated={(next) =>
+                            setBookings((prev) => prev.map((item) => (item._id === next._id ? next : item)))
+                          }
+                          onError={setError}
+                          onSuccess={setSuccess}
+                        />
+                      )}
 
                     {/* Inspections for this booking */}
                     {insList.length > 0 && (
@@ -512,10 +568,10 @@ export function TenancyPage() {
 
           {/* 4-Stage Security Deposit Lifecycle */}
           <section className="space-y-4">
-            <h2 className="text-headline-md text-on-surface">Security Deposit Escrow &amp; Settlements</h2>
+            <h2 className="text-headline-md text-on-surface">Security Deposit Settlements &amp; Records</h2>
             {deposits.length === 0 ? (
               <div className="rounded-xl bg-surface-container-lowest p-6 border border-outline-variant/40 text-body-md text-on-surface-variant">
-                No security deposits held yet. Deposits appear here once you check in.
+                No security deposit records created yet. Records appear here once you check in.
               </div>
             ) : (
               deposits.map((dep) => {
@@ -526,7 +582,7 @@ export function TenancyPage() {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-headline-sm text-on-surface tabular-nums">
-                            Escrow Held: {formatINR(dep.amount)}
+                            Recorded Deposit: {formatINR(dep.amount)}
                           </span>
                           <StatusPill status={dep.status} />
                         </div>
@@ -758,8 +814,8 @@ export function SupportPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 lg:px-10 py-8 space-y-8">
       <SeoHead
-        title="Student Helpdesk & Escrow Support | Roomsplits"
-        description="Get help with ₹9 PG visits, hostel bookings, security deposit escrow refunds, and tenant profile settings on Roomsplits."
+        title="Student Helpdesk & Tenancy Support | Roomsplits"
+        description="Get help with ₹9 PG visits, hostel bookings, Verified Move-In Checklist & Direct Owner Payment disputes, and tenant profile settings on Roomsplits."
         canonicalPath="/support"
       />
       <div>

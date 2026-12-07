@@ -15,7 +15,7 @@ const { AppError } = require('../../utils/appError.util');
 const { ErrorCode } = require('../../constants/errorCodes');
 const { generateIdempotencyKey } = require('../../utils/idempotency.util');
 const { getPaginationOptions, getPaginationMeta } = require('../../utils/pagination.util');
-const { createOrderService, verifyPaymentService } = require('../payments/payments.service');
+const { createOrderService, verifyPaymentService, processGatewayRefund } = require('../payments/payments.service');
 const { getRazorpayClient } = require('../../config/razorpay');
 
 // ─── Visit Slots ──────────────────────────────────────────────────────────────
@@ -217,18 +217,7 @@ const cancelVisitService = async (studentId, visitId, reason) => {
   const payment = visit.paymentId ? await Payment.findById(visit.paymentId) : null;
   if (payment && payment.status === PaymentStatus.CAPTURED) {
     await VisitSlot.findByIdAndUpdate(visit.slotId, { $inc: { currentBookings: -1 } });
-
-    const client = getRazorpayClient();
-    if (client && payment.providerPaymentId) {
-      await client.payments.refund(payment.providerPaymentId, {
-        amount: Math.round(payment.amount * 100),
-      });
-      payment.status = PaymentStatus.REFUNDED;
-      await payment.save();
-    } else if (payment.provider === 'razorpay_dev') {
-      payment.status = PaymentStatus.REFUNDED;
-      await payment.save();
-    }
+    await processGatewayRefund(payment, `Visit cancelled by student: ${reason || 'Cancelled'}`);
   }
 
   return visit;
@@ -315,9 +304,12 @@ const updateVisitStatusByOwnerService = async (ownerId, visitId, newStatus, reas
   }
 
   visit.status = newStatus;
-  if (newStatus === VisitStatus.CANCELLED && reason) {
-    visit.cancellationReason = reason;
+  if (newStatus === VisitStatus.CANCELLED) {
+    if (reason) visit.cancellationReason = reason;
     await VisitSlot.findByIdAndUpdate(visit.slotId, { $inc: { currentBookings: -1 } });
+    if (payment && payment.status === PaymentStatus.CAPTURED) {
+      await processGatewayRefund(payment, `Visit cancelled by host: ${reason || 'Cancelled by owner'}`);
+    }
   }
   if (newStatus === VisitStatus.COMPLETED) {
     visit.visitedAt = new Date();

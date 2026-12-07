@@ -4,6 +4,7 @@ const { Property } = require('../../models/Property.model');
 const { VisitRequest } = require('../../models/VisitRequest.model');
 const { Booking } = require('../../models/Booking.model');
 const { Payment } = require('../../models/Payment.model');
+const { DirectPayment } = require('../../models/DirectPayment.model');
 const { Deposit } = require('../../models/Deposit.model');
 const { SupportTicket } = require('../../models/SupportTicket.model');
 const { Review } = require('../../models/Review.model');
@@ -329,6 +330,34 @@ const listPaymentsAdminService = async (query) => {
   return { items, meta: getPaginationMeta(total, options) };
 };
 
+const listDirectPaymentsAdminService = async (query) => {
+  const options = getPaginationOptions(query);
+  const filter = {};
+  if (query.status) filter.status = query.status;
+  if (query.purpose) filter.purpose = query.purpose;
+
+  const [items, total] = await Promise.all([
+    DirectPayment.find(filter)
+      .populate('studentId', 'name mobile email')
+      .populate('ownerId', 'name mobile email')
+      .populate('propertyId', 'name city locality')
+      .sort({ createdAt: -1 })
+      .skip((options.page - 1) * options.limit)
+      .limit(options.limit),
+    DirectPayment.countDocuments(filter),
+  ]);
+
+  const formatted = items.map((doc) => {
+    const obj = doc.toObject ? doc.toObject() : doc;
+    return {
+      ...obj,
+      proofUrl: obj.proofPublicId ? getSignedUrl(obj.proofPublicId) : null,
+    };
+  });
+
+  return { items: formatted, meta: getPaginationMeta(total, options) };
+};
+
 const listDepositsAdminService = async (query) => {
   const options = getPaginationOptions(query);
   const filter = {};
@@ -492,6 +521,7 @@ module.exports = {
   listVisitsAdminService,
   listBookingsAdminService,
   listPaymentsAdminService,
+  listDirectPaymentsAdminService,
   listDepositsAdminService,
   resolveDepositDisputeService,
   listSupportTicketsAdminService,

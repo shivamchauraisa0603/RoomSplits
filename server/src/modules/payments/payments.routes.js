@@ -5,6 +5,7 @@ const {
   listMyPayments,
   getPaymentById,
   razorpayWebhook,
+  cashfreeWebhook,
 } = require('./payments.controller');
 const { authenticate } = require('../../middleware/auth.middleware');
 const { validate } = require('../../middleware/validate.middleware');
@@ -12,8 +13,9 @@ const { createOrderSchema, verifyPaymentSchema } = require('./payments.validatio
 
 const router = Router();
 
-// Webhook (must be public & verified via x-razorpay-signature)
+// Public gateway webhooks (cryptographically verified inside services)
 router.post('/webhooks/razorpay', razorpayWebhook);
+router.post('/webhooks/cashfree', cashfreeWebhook);
 
 // Authenticated payment routes
 router.use(authenticate);

@@ -10,6 +10,7 @@ const {
   listVisitsAdminService,
   listBookingsAdminService,
   listPaymentsAdminService,
+  listDirectPaymentsAdminService,
   listDepositsAdminService,
   resolveDepositDisputeService,
   listSupportTicketsAdminService,
@@ -213,6 +214,15 @@ const listPaymentsAdmin = async (req, res, next) => {
   }
 };
 
+const listDirectPaymentsAdmin = async (req, res, next) => {
+  try {
+    const { items, meta } = await listDirectPaymentsAdminService(req.query);
+    sendSuccess(res, items, 200, meta);
+  } catch (err) {
+    next(err);
+  }
+};
+
 const listDepositsAdmin = async (req, res, next) => {
   try {
     const { items, meta } = await listDepositsAdminService(req.query);
@@ -299,6 +309,7 @@ module.exports = {
   listVisitsAdmin,
   listBookingsAdmin,
   listPaymentsAdmin,
+  listDirectPaymentsAdmin,
   listDepositsAdmin,
   resolveDepositDispute,
   listSupportTicketsAdmin,

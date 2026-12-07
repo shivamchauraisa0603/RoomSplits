@@ -13,6 +13,7 @@ const {
 const { AppError } = require('../../utils/appError.util');
 const { ErrorCode } = require('../../constants/errorCodes');
 const { uploadToCloudinary, getSignedUrl } = require('../../utils/cloudinary.util');
+const { recordAuditLog } = require('../../utils/audit.util');
 
 const formatOwnerProfile = (profile) => {
   const obj = profile.toObject();
@@ -25,64 +26,16 @@ const formatOwnerProfile = (profile) => {
   };
 };
 
-const applyOwnerService = async (userId, businessName, files) => {
-  let profile = await OwnerProfile.findOne({ userId });
-  if (!profile) {
-    profile = new OwnerProfile({ userId });
+const applyPayoutAndDocFields = async (userId, profile, data = {}, files) => {
+  if (data.businessName) profile.businessName = data.businessName;
+
+  let payoutChanged = false;
+  for (const field of ['upiId', 'bankAccountHolder', 'bankAccountNumber', 'ifscCode']) {
+    if (data[field] !== undefined && data[field] !== profile[field]) {
+      profile[field] = field === 'ifscCode' ? String(data[field]).toUpperCase() : data[field];
+      payoutChanged = true;
+    }
   }
-
-  if (profile.verificationStatus === VerificationStatus.APPROVED) {
-    throw new AppError('Owner is already verified', 400, ErrorCode.ALREADY_EXISTS);
-  }
-
-  if (businessName) {
-    profile.businessName = businessName;
-  }
-
-  if (files && files.idDocument && files.idDocument[0]) {
-    const uploaded = await uploadToCloudinary(
-      files.idDocument[0].buffer,
-      `accommodation/private/owners/${userId}/identity`,
-      true,
-    );
-    profile.idDocumentPublicId = uploaded.publicId;
-  }
-
-  if (files && files.authorityDocument && files.authorityDocument[0]) {
-    const uploaded = await uploadToCloudinary(
-      files.authorityDocument[0].buffer,
-      `accommodation/private/owners/${userId}/authority`,
-      true,
-    );
-    profile.authorityDocumentPublicId = uploaded.publicId;
-  }
-
-  if (!profile.idDocumentPublicId || !profile.authorityDocumentPublicId) {
-    throw new AppError(
-      'Both identity and property authority documents are required',
-      422,
-      ErrorCode.VALIDATION_ERROR,
-    );
-  }
-
-  profile.verificationStatus = VerificationStatus.PENDING;
-  profile.adminReviewNote = undefined;
-  await profile.save();
-
-  return formatOwnerProfile(profile);
-};
-
-const getOwnerProfileService = async (userId) => {
-  const profile = await OwnerProfile.findOne({ userId }).populate('userId', 'name mobile email');
-  if (!profile) throw new AppError('Owner profile not found', 404, ErrorCode.NOT_FOUND);
-  return formatOwnerProfile(profile);
-};
-
-const updateOwnerProfileService = async (userId, businessName, files) => {
-  const profile = await OwnerProfile.findOne({ userId });
-  if (!profile) throw new AppError('Owner profile not found', 404, ErrorCode.NOT_FOUND);
-
-  if (businessName) profile.businessName = businessName;
 
   let docsUpdated = false;
   if (files && files.idDocument && files.idDocument[0]) {
@@ -105,8 +58,80 @@ const updateOwnerProfileService = async (userId, businessName, files) => {
     docsUpdated = true;
   }
 
-  if (
-    docsUpdated &&
+  return { payoutChanged, docsUpdated };
+};
+
+const applyOwnerService = async (userId, data, files, req) => {
+  let profile = await OwnerProfile.findOne({ userId });
+  if (!profile) {
+    profile = new OwnerProfile({ userId });
+  }
+
+  if (profile.verificationStatus === VerificationStatus.APPROVED) {
+    throw new AppError('Owner is already verified', 400, ErrorCode.ALREADY_EXISTS);
+  }
+
+  await applyPayoutAndDocFields(userId, profile, data, files);
+
+  if (!profile.idDocumentPublicId || !profile.authorityDocumentPublicId) {
+    throw new AppError(
+      'Both identity and property authority documents are required',
+      422,
+      ErrorCode.VALIDATION_ERROR,
+    );
+  }
+
+  if (!profile.upiId && !(profile.bankAccountNumber && profile.ifscCode)) {
+    throw new AppError(
+      'Provide a valid UPI ID or bank account + IFSC so students can pay rent directly after check-in',
+      422,
+      ErrorCode.VALIDATION_ERROR,
+    );
+  }
+
+  profile.verificationStatus = VerificationStatus.PENDING;
+  profile.adminReviewNote = undefined;
+  await profile.save();
+
+  await recordAuditLog({
+    actorId: userId,
+    action: 'OWNER_KYC_SUBMITTED',
+    targetType: 'OwnerProfile',
+    targetId: profile._id,
+    metadata: { hasUpi: Boolean(profile.upiId), hasBank: Boolean(profile.bankAccountNumber) },
+    req,
+  });
+
+  return formatOwnerProfile(profile);
+};
+
+const getOwnerProfileService = async (userId) => {
+  const profile = await OwnerProfile.findOne({ userId }).populate('userId', 'name mobile email');
+  if (!profile) throw new AppError('Owner profile not found', 404, ErrorCode.NOT_FOUND);
+  return formatOwnerProfile(profile);
+};
+
+const updateOwnerProfileService = async (userId, data, files, req) => {
+  const profile = await OwnerProfile.findOne({ userId });
+  if (!profile) throw new AppError('Owner profile not found', 404, ErrorCode.NOT_FOUND);
+
+  const wasApproved = profile.verificationStatus === VerificationStatus.APPROVED;
+  const { payoutChanged, docsUpdated } = await applyPayoutAndDocFields(userId, profile, data, files);
+
+  // Prevent compromised accounts from swapping bank/UPI details without admin re-verification
+  if (wasApproved && payoutChanged) {
+    profile.verificationStatus = VerificationStatus.PENDING;
+    profile.adminReviewNote = 'Payout bank/UPI details updated — awaiting Admin re-verification.';
+    await recordAuditLog({
+      actorId: userId,
+      action: 'OWNER_PAYOUT_MODIFIED_REVERIFY_REQUIRED',
+      targetType: 'OwnerProfile',
+      targetId: profile._id,
+      metadata: { upiId: profile.upiId, ifscCode: profile.ifscCode },
+      req,
+    });
+  } else if (
+    (docsUpdated || payoutChanged) &&
     (profile.verificationStatus === VerificationStatus.REJECTED ||
       profile.verificationStatus === VerificationStatus.MORE_INFO_REQUIRED)
   ) {

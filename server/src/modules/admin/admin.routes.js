@@ -16,6 +16,7 @@ const {
   listVisitsAdmin,
   listBookingsAdmin,
   listPaymentsAdmin,
+  listDirectPaymentsAdmin,
   listDepositsAdmin,
   resolveDepositDispute,
   listSupportTicketsAdmin,
@@ -64,6 +65,7 @@ router.post('/properties/:id/suspend', validate(reviewNoteSchema), suspendProper
 router.get('/visits', listVisitsAdmin);
 router.get('/bookings', listBookingsAdmin);
 router.get('/payments', listPaymentsAdmin);
+router.get('/direct-payments', listDirectPaymentsAdmin);
 
 // Deposit & dispute queue
 router.get('/deposits', listDepositsAdmin);

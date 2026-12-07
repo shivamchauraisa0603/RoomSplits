@@ -103,7 +103,7 @@ export function PropertyDetailPage() {
   const seoDesc =
     property.description && property.description.trim().length > 20
       ? `${property.description.trim().slice(0, 145)} Book ₹9 verified tour on Roomsplits.`
-      : `${genderLabel} ${typeLabel} in ${property.locality}, ${property.city}. Starting ₹${minRent}/month with zero brokerage, ₹9 inspection, and escrow deposit custody.`;
+      : `${genderLabel} ${typeLabel} in ${property.locality}, ${property.city}. Starting ₹${minRent}/month with zero brokerage, ₹9 inspection, and Verified Move-In Checklist & Direct Owner Payment.`;
   const propertyJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -331,7 +331,7 @@ export function PropertyDetailPage() {
           </div>
         </div>
 
-        {/* Right Sticky Action Panel: ₹9 Visit & Direct Escrow Booking */}
+        {/* Right Sticky Action Panel: ₹9 Visit & Direct Owner Payment Booking */}
         <div className="lg:col-span-5 space-y-6">
           <div className="sticky top-24 space-y-5">
             <div className="rounded-2xl bg-surface-container-lowest p-6 border border-outline-variant/40 shadow-lg space-y-4">
@@ -394,10 +394,10 @@ export function PropertyDetailPage() {
             <div className="rounded-2xl bg-surface-container-lowest p-6 border border-outline-variant/40 shadow-md space-y-4">
               <div className="flex items-center gap-2 text-tertiary text-label-sm uppercase">
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">shield_lock</span>
-                Escrow-Protected Tenancy Booking
+                Verified Move-In Checklist &amp; Direct Owner Payment
               </div>
               <p className="text-body-sm text-on-surface-variant">
-                Ready to reserve <strong>{selectedRoomType || 'a room'}</strong>? Proceed to lease checkout and deposit escrow.
+                Ready to reserve <strong>{selectedRoomType || 'a room'}</strong>? Proceed to lease checkout and verified owner payment.
               </p>
               <Link
                 to={`/booking/${property._id}${selectedRoomType ? `?roomType=${encodeURIComponent(selectedRoomType)}` : ''}`}

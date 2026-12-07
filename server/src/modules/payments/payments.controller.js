@@ -4,6 +4,7 @@ const {
   listMyPaymentsService,
   getPaymentByIdService,
   handleRazorpayWebhookService,
+  handleCashfreeWebhookService,
 } = require('./payments.service');
 const { sendSuccess } = require('../../utils/apiResponse.util');
 
@@ -53,10 +54,22 @@ const razorpayWebhook = async (req, res, next) => {
   }
 };
 
+const cashfreeWebhook = async (req, res, next) => {
+  try {
+    const signature = req.headers['x-webhook-signature'];
+    const timestamp = req.headers['x-webhook-timestamp'];
+    const result = await handleCashfreeWebhookService(req.rawBody, signature, timestamp, req.body);
+    sendSuccess(res, result);
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   createOrder,
   verifyPayment,
   listMyPayments,
   getPaymentById,
   razorpayWebhook,
+  cashfreeWebhook,
 };

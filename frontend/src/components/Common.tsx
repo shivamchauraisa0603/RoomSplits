@@ -30,11 +30,11 @@ export function formatDateTime(value?: string): string {
 export function StatusPill({ status }: { status: string }) {
   const s = status.toLowerCase();
   let cls = 'bg-surface-container-high text-on-surface-variant';
-  if (['approved', 'confirmed', 'accepted', 'checked_in', 'captured', 'settled', 'resolved', 'completed', 'refunded'].includes(s)) {
+  if (['approved', 'confirmed', 'accepted', 'checked_in', 'captured', 'settled', 'resolved', 'completed', 'refunded', 'owner_confirmed'].includes(s)) {
     cls = 'bg-tertiary-fixed text-on-tertiary-fixed';
-  } else if (['pending', 'rescheduled', 'settlement_proposed', 'in_progress', 'open', 'more_info_required'].includes(s)) {
+  } else if (['pending', 'rescheduled', 'settlement_proposed', 'in_progress', 'open', 'more_info_required', 'submitted_utr'].includes(s)) {
     cls = 'bg-secondary-fixed text-on-secondary-fixed';
-  } else if (['rejected', 'cancelled', 'failed', 'disputed'].includes(s)) {
+  } else if (['rejected', 'cancelled', 'failed', 'disputed', 'mismatch_flagged'].includes(s)) {
     cls = 'bg-error-container text-on-error-container';
   } else if (['held'].includes(s)) {
     cls = 'bg-primary-fixed text-on-primary-fixed';
@@ -111,50 +111,82 @@ export function EmptyState({
   );
 }
 
-interface RazorpayWindow extends Window {
+interface GatewayWindow extends Window {
   Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  Cashfree?: (opts: { mode: 'sandbox' | 'production' }) => {
+    checkout: (opts: {
+      paymentSessionId: string;
+      redirectTarget?: '_modal' | '_self';
+    }) => Promise<{ error?: { message?: string }; redirect?: boolean; paymentDetails?: unknown }>;
+  };
 }
 
-let razorpayScriptPromise: Promise<boolean> | null = null;
-
-function loadRazorpayScript(): Promise<boolean> {
-  const win = window as RazorpayWindow;
-  if (win.Razorpay) return Promise.resolve(true);
-  if (razorpayScriptPromise) return razorpayScriptPromise;
-
-  razorpayScriptPromise = new Promise((resolve) => {
+function loadExternalScript(src: string, testReady: () => boolean): Promise<boolean> {
+  if (testReady()) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const existing = document.querySelector(`script[src="${src}"]`) as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener('load', () => resolve(testReady()), { once: true });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      return;
+    }
     const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.src = src;
     script.async = true;
-    script.onload = () => resolve(Boolean((window as RazorpayWindow).Razorpay));
-    script.onerror = () => {
-      razorpayScriptPromise = null;
-      resolve(false);
-    };
+    script.onload = () => resolve(testReady());
+    script.onerror = () => resolve(false);
     document.head.appendChild(script);
   });
-  return razorpayScriptPromise;
 }
 
-/** Opens Razorpay Checkout if configured and script loaded, or launches interactive Roomsplits Checkout Modal */
+export type CheckoutVerifyPayload =
+  | { provider?: 'cashfree'; cashfreeOrderId: string; providerOrderId?: string }
+  | { razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string };
+
+/** Opens Cashfree PG v3 Checkout, Razorpay Checkout fallback, or Roomsplits Dev Checkout Modal */
 export function openRazorpayCheckout(
   payment: Payment,
   options: {
     title: string;
     description: string;
     prefill?: { name?: string; email?: string; contact?: string };
-    onSuccess: (res: {
-      razorpayOrderId: string;
-      razorpayPaymentId: string;
-      razorpaySignature: string;
-    }) => void | Promise<void>;
+    onSuccess: (res: CheckoutVerifyPayload) => void | Promise<void>;
     onFailure: (msg: string) => void;
   },
 ) {
+  const win = window as GatewayWindow;
+
+  // 1. Cashfree PG v3
+  if (payment.provider === 'cashfree' && payment.metadata?.paymentSessionId && payment.providerOrderId) {
+    const sessionId = payment.metadata.paymentSessionId;
+    const mode = payment.metadata.cashfreeMode === 'production' ? 'production' : 'sandbox';
+    const orderId = payment.providerOrderId;
+    void loadExternalScript('https://sdk.cashfree.com/js/v3/cashfree.js', () => Boolean((window as GatewayWindow).Cashfree))
+      .then(async (loaded) => {
+        const cfFactory = (window as GatewayWindow).Cashfree;
+        if (!loaded || !cfFactory) {
+          options.onFailure('Unable to load Cashfree Checkout SDK. Please try again.');
+          return;
+        }
+        try {
+          const cf = cfFactory({ mode });
+          const res = await cf.checkout({ paymentSessionId: sessionId, redirectTarget: '_modal' });
+          if (res?.error) {
+            options.onFailure(res.error.message || 'Payment cancelled or failed.');
+            return;
+          }
+          await options.onSuccess({ provider: 'cashfree', cashfreeOrderId: orderId, providerOrderId: orderId });
+        } catch (err) {
+          options.onFailure(err instanceof Error ? err.message : 'Cashfree payment failed.');
+        }
+      });
+    return true;
+  }
+
+  // 2. Razorpay fallback
   const rzpKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
-  const win = window as RazorpayWindow;
   const launchRazorpay = () => {
-    const ctor = (window as RazorpayWindow).Razorpay;
+    const ctor = (window as GatewayWindow).Razorpay;
     if (!rzpKey || !ctor || !payment.providerOrderId) return false;
     const instance = new ctor({
       key: rzpKey,
@@ -167,7 +199,7 @@ export function openRazorpayCheckout(
       theme: { color: '#0037b0' },
       modal: {
         ondismiss: () => {
-          options.onFailure('Payment cancelled. Complete payment to send your request to the owner.');
+          options.onFailure('Payment cancelled. Complete payment to proceed.');
         },
       },
       handler: (response: {
@@ -187,16 +219,16 @@ export function openRazorpayCheckout(
   };
 
   if (rzpKey && payment.providerOrderId) {
-    if (win.Razorpay) {
-      return launchRazorpay();
-    }
-    void loadRazorpayScript().then((loaded) => {
-      if (!loaded || !launchRazorpay()) {
-        options.onFailure('Unable to load Razorpay Checkout. Please check your connection and try again.');
-      }
-    });
+    if (win.Razorpay) return launchRazorpay();
+    void loadExternalScript('https://checkout.razorpay.com/v1/checkout.js', () => Boolean((window as GatewayWindow).Razorpay))
+      .then((loaded) => {
+        if (!loaded || !launchRazorpay()) {
+          options.onFailure('Unable to load payment gateway. Please check your connection and try again.');
+        }
+      });
     return true;
   }
+
   if (payment.provider === 'razorpay_dev' && payment.providerOrderId) {
     triggerDevPaymentModal({
       payment,
@@ -204,12 +236,13 @@ export function openRazorpayCheckout(
       description: options.description,
       onSuccess: options.onSuccess,
       onCancel: () =>
-        options.onFailure('Payment cancelled. Your request will only be sent to the owner once ₹9 is paid.'),
+        options.onFailure('Payment cancelled. Complete the payment step to notify the host.'),
     });
     return true;
   }
+
   options.onFailure(
-    `Payment gateway not configured for order ${payment.providerOrderId || payment._id}. Set VITE_RAZORPAY_KEY_ID to complete payment.`,
+    `Payment gateway not configured for order ${payment.providerOrderId || payment._id}. Add Cashfree keys on server to process live payments.`,
   );
   return false;
 }

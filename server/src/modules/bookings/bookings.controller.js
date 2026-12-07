@@ -1,4 +1,5 @@
 const {
+  getBookingQuoteService,
   createBookingService,
   listMyBookingsService,
   getBookingByIdService,
@@ -9,8 +10,21 @@ const {
   checkInBookingService,
   checkOutBookingService,
   uploadAgreementService,
+  listDirectPaymentsForBookingService,
+  submitDirectPaymentService,
+  confirmDirectPaymentService,
+  flagDirectPaymentService,
 } = require('./bookings.service');
 const { sendSuccess } = require('../../utils/apiResponse.util');
+
+const getBookingQuote = async (req, res, next) => {
+  try {
+    const quote = await getBookingQuoteService(req.query.propertyId, req.query.roomType);
+    sendSuccess(res, quote);
+  } catch (err) {
+    next(err);
+  }
+};
 
 const createBooking = async (req, res, next) => {
   try {
@@ -102,7 +116,60 @@ const uploadAgreement = async (req, res, next) => {
   }
 };
 
+const listDirectPaymentsForBooking = async (req, res, next) => {
+  try {
+    const items = await listDirectPaymentsForBookingService(req.params.id, req.user);
+    sendSuccess(res, items);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const submitDirectPayment = async (req, res, next) => {
+  try {
+    const dp = await submitDirectPaymentService(
+      req.user._id,
+      req.params.id,
+      req.body,
+      req.file,
+      req,
+    );
+    sendSuccess(res, dp, 201);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const confirmDirectPayment = async (req, res, next) => {
+  try {
+    const dp = await confirmDirectPaymentService(
+      req.user._id,
+      req.params.directPaymentId,
+      req.body.note,
+      req,
+    );
+    sendSuccess(res, dp);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const flagDirectPayment = async (req, res, next) => {
+  try {
+    const dp = await flagDirectPaymentService(
+      req.user._id,
+      req.params.directPaymentId,
+      req.body.reason,
+      req,
+    );
+    sendSuccess(res, dp);
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
+  getBookingQuote,
   createBooking,
   listMyBookings,
   getBookingById,
@@ -113,4 +180,8 @@ module.exports = {
   checkInBooking,
   checkOutBooking,
   uploadAgreement,
+  listDirectPaymentsForBooking,
+  submitDirectPayment,
+  confirmDirectPayment,
+  flagDirectPayment,
 };

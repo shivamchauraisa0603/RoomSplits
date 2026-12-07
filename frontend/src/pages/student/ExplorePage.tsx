@@ -168,8 +168,8 @@ export function ExplorePage() {
     ? `Verified Student PGs & Hostels in ${seoCity} | Zero Brokerage — Roomsplits`
     : 'Roomsplits — Verified Student PGs & Hostels Near Campus | Zero Brokerage';
   const seoDescription = seoCity
-    ? `Find verified boys, girls & co-ed PGs and hostels in ${seoCity} with zero brokerage, ₹9 in-person inspections, and escrow deposit protection.`
-    : 'Discover verified student PGs & hostels across India with zero brokerage. Book ₹9 in-person inspections, compare transparent rents, and protect security deposits with escrow.';
+    ? `Find verified boys, girls & co-ed PGs and hostels in ${seoCity} with zero brokerage, ₹9 in-person inspections, and Verified Move-In Checklist & Direct Owner Payment.`
+    : 'Discover verified student PGs & hostels across India with zero brokerage. Book ₹9 in-person inspections, compare transparent rents, and move in with Verified Move-In Checklist & Direct Owner Payment.';
   const seoCanonical = seoCity ? `/?city=${encodeURIComponent(seoCity)}` : '/';
   const exploreJsonLd = {
     '@context': 'https://schema.org',
@@ -204,7 +204,7 @@ export function ExplorePage() {
               <span className="material-symbols-outlined material-symbols-filled text-[14px] text-tertiary" aria-hidden="true">
                 verified
               </span>
-              Zero Brokerage • Deposit Escrow
+              Zero Brokerage • Direct Owner Payment
             </span>
           </div>
 
@@ -216,7 +216,7 @@ export function ExplorePage() {
           </h1>
           <p className="text-body-lg text-on-surface-variant max-w-2xl mb-8">
             Book in-person room inspections for just <span className="font-bold text-secondary">₹9</span> with
-            guaranteed slot confirmation. Move in with protected security deposit escrow.
+            guaranteed slot confirmation. Move in with our Verified Move-In Checklist &amp; Direct Owner Payment.
           </p>
 
           {/* Interactive Search Widget */}
@@ -422,8 +422,8 @@ export function ExplorePage() {
                 <span className="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance</span>
               </div>
               <div className="text-left">
-                <div className="text-title-md font-bold text-on-surface">Deposit Escrow Vault</div>
-                <div className="text-body-sm text-on-surface-variant">Move-In &amp; Move-Out Checklists</div>
+                <div className="text-title-md font-bold text-on-surface">Verified Move-In &amp; Direct Pay</div>
+                <div className="text-body-sm text-on-surface-variant">Owner UPI Receipt &amp; Checklists</div>
               </div>
             </div>
             <div className="flex items-center gap-3 p-3.5 bg-surface-container rounded-lg shadow-sm">

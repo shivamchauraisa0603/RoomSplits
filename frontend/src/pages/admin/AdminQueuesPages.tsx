@@ -12,6 +12,7 @@ import type {
   AuthUser,
   Booking,
   Deposit,
+  DirectPayment,
   OwnerProfile,
   Payment,
   PlatformSettings,
@@ -214,6 +215,8 @@ function PropertyModerationModal({
                 <p><strong className="text-on-surface">Business Name:</strong> {ownerProfile?.businessName || '—'}</p>
                 <p><strong className="text-on-surface">Email:</strong> {owner?.email || '—'}</p>
                 <p><strong className="text-on-surface">Mobile:</strong> {owner?.mobile || '—'}</p>
+                <p><strong className="text-on-surface">UPI ID:</strong> <span className="font-mono">{ownerProfile?.upiId || '—'}</span></p>
+                <p><strong className="text-on-surface">Bank A/C:</strong> {ownerProfile?.bankAccountHolder || '—'} ({ownerProfile?.bankAccountNumber || '—'} • {ownerProfile?.ifscCode || '—'})</p>
                 {owner?.isSuspended && (
                   <p className="text-error font-semibold">Warning: Owner user account is currently suspended.</p>
                 )}
@@ -457,6 +460,9 @@ export function AdminVerificationsPage() {
                   </div>
                   <p className="text-body-sm text-on-surface-variant">
                     Contact: {u?.name || '—'} • {u?.mobile || '—'} • {u?.email || '—'}
+                  </p>
+                  <p className="text-xs text-on-surface-variant">
+                    Payout UPI: <strong className="font-mono text-on-surface">{o.upiId || 'Not set'}</strong> • Bank: {o.bankAccountHolder || '—'} ({o.bankAccountNumber || '—'} • IFSC {o.ifscCode || '—'})
                   </p>
                   <div className="flex gap-3 text-label-sm">
                     {o.idDocumentUrl && (
@@ -714,7 +720,7 @@ export function AdminDisputesPage() {
     <div className="space-y-8">
       <div>
         <span className="text-label-sm text-secondary uppercase tracking-widest">Statutory Arbitration</span>
-        <h1 className="text-headline-lg text-on-surface mt-1">Deposit Escrow Tribunal &amp; Support Escalations</h1>
+        <h1 className="text-headline-lg text-on-surface mt-1">Deposit Settlement Tribunal &amp; Support Escalations</h1>
       </div>
 
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
@@ -800,6 +806,7 @@ export function AdminDisputesPage() {
 // ─── Admin Payments, Bookings & Visits Monitor ───────────────────────────────
 export function AdminPaymentsPage() {
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [directPayments, setDirectPayments] = useState<DirectPayment[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [visits, setVisits] = useState<VisitRequest[]>([]);
   const [error, setError] = useState('');
@@ -807,34 +814,47 @@ export function AdminPaymentsPage() {
   useEffect(() => {
     Promise.all([
       adminApi.listPayments({ limit: 30 }),
+      adminApi.listDirectPayments({ limit: 50 }),
       adminApi.listBookings({ limit: 30 }),
       adminApi.listVisits({ limit: 30 }),
     ])
-      .then(([p, b, v]) => {
+      .then(([p, dp, b, v]) => {
         setPayments(p.items);
+        setDirectPayments(dp.items);
         setBookings(b.items);
         setVisits(v.items);
       })
       .catch((err) => setError(extractErrorMessage(err)));
   }, []);
 
+  const capturedCommissionTotal = payments
+    .filter((p) => p.type === 'booking_token' && p.status === 'captured')
+    .reduce((acc, p) => acc + p.amount, 0);
+  const directConfirmedTotal = directPayments
+    .filter((dp) => dp.status === 'owner_confirmed')
+    .reduce((acc, dp) => acc + dp.amount, 0);
+
   return (
     <div className="space-y-8">
       <div>
         <span className="text-label-sm text-primary uppercase tracking-widest">Transaction &amp; Booking Monitor</span>
-        <h1 className="text-headline-lg text-on-surface mt-1">Payments, Bookings &amp; ₹9 Visit Logs</h1>
+        <h1 className="text-headline-lg text-on-surface mt-1">Platform Revenue, Direct UPI Ledger &amp; ₹9 Visit Logs</h1>
       </div>
 
       <AlertBanner type="error" message={error} onClose={() => setError('')} />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="rounded-xl bg-surface-container-lowest p-5 border border-outline-variant/40">
-          <div className="text-label-sm uppercase text-outline">Payments Recorded</div>
-          <div className="text-headline-lg font-extrabold mt-1">{payments.length}</div>
+          <div className="text-label-sm uppercase text-outline">40% Commission Captured</div>
+          <div className="text-headline-lg font-extrabold text-primary mt-1 tabular-nums">{formatINR(capturedCommissionTotal)}</div>
         </div>
         <div className="rounded-xl bg-surface-container-lowest p-5 border border-outline-variant/40">
-          <div className="text-label-sm uppercase text-outline">Bookings Recorded</div>
-          <div className="text-headline-lg font-extrabold mt-1">{bookings.length}</div>
+          <div className="text-label-sm uppercase text-outline">Confirmed Direct Owner UPI</div>
+          <div className="text-headline-lg font-extrabold text-tertiary mt-1 tabular-nums">{formatINR(directConfirmedTotal)}</div>
+        </div>
+        <div className="rounded-xl bg-surface-container-lowest p-5 border border-outline-variant/40">
+          <div className="text-label-sm uppercase text-outline">Gateway Txns / Bookings</div>
+          <div className="text-headline-lg font-extrabold mt-1">{payments.length} / {bookings.length}</div>
         </div>
         <div className="rounded-xl bg-surface-container-lowest p-5 border border-outline-variant/40">
           <div className="text-label-sm uppercase text-outline">₹9 Visits Recorded</div>
@@ -842,30 +862,92 @@ export function AdminPaymentsPage() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl bg-surface-container-lowest border border-outline-variant/40">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-surface-container-low border-b border-outline-variant/40 text-label-sm uppercase">
-              <th className="p-3.5">Date</th>
-              <th className="p-3.5">Type</th>
-              <th className="p-3.5">Amount</th>
-              <th className="p-3.5">Order ID</th>
-              <th className="p-3.5">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-outline-variant/30 text-body-sm">
-            {payments.map((p) => (
-              <tr key={p._id}>
-                <td className="p-3.5">{formatDateTime(p.createdAt)}</td>
-                <td className="p-3.5 uppercase">{p.type}</td>
-                <td className="p-3.5 font-bold tabular-nums">{formatINR(p.amount)}</td>
-                <td className="p-3.5 font-mono text-xs">{p.providerOrderId || p._id}</td>
-                <td className="p-3.5"><StatusPill status={p.status} /></td>
+      <section className="space-y-3">
+        <h2 className="text-headline-sm text-on-surface">Student → Owner Direct UPI / Bank UTR Ledger ({directPayments.length})</h2>
+        <div className="overflow-x-auto rounded-xl bg-surface-container-lowest border border-outline-variant/40">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-surface-container-low border-b border-outline-variant/40 text-label-sm uppercase">
+                <th className="p-3.5">Date</th>
+                <th className="p-3.5">Hostel / Purpose</th>
+                <th className="p-3.5">Amount</th>
+                <th className="p-3.5">Owner UPI</th>
+                <th className="p-3.5">UTR Number</th>
+                <th className="p-3.5">Receipt</th>
+                <th className="p-3.5">Status</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y divide-outline-variant/30 text-body-sm">
+              {directPayments.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="p-6 text-center text-on-surface-variant">
+                    No Student → Owner direct UPI UTR logs recorded yet.
+                  </td>
+                </tr>
+              ) : (
+                directPayments.map((dp) => {
+                  const prop = typeof dp.propertyId === 'object' ? dp.propertyId : null;
+                  return (
+                    <tr key={dp._id}>
+                      <td className="p-3.5 whitespace-nowrap">{formatDateTime(dp.createdAt)}</td>
+                      <td className="p-3.5">
+                        <div className="font-semibold text-on-surface">{prop?.name || 'Property'}</div>
+                        <div className="text-xs uppercase text-on-surface-variant">
+                          {dp.purpose.replace('_', ' ')}
+                          {dp.billingMonth ? ` (${dp.billingMonth})` : ''}
+                        </div>
+                      </td>
+                      <td className="p-3.5 font-bold tabular-nums">{formatINR(dp.amount)}</td>
+                      <td className="p-3.5 font-mono text-xs">{dp.ownerUpiId || '—'}</td>
+                      <td className="p-3.5 font-mono text-xs font-semibold">{dp.utrNumber}</td>
+                      <td className="p-3.5 text-xs">
+                        {dp.proofUrl ? (
+                          <a href={dp.proofUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline font-semibold">
+                            View Proof
+                          </a>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className="p-3.5"><StatusPill status={dp.status} /></td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-headline-sm text-on-surface">Gateway Payments (₹9 Visit Shield &amp; 40% Booking Fees)</h2>
+        <div className="overflow-x-auto rounded-xl bg-surface-container-lowest border border-outline-variant/40">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-surface-container-low border-b border-outline-variant/40 text-label-sm uppercase">
+                <th className="p-3.5">Date</th>
+                <th className="p-3.5">Type</th>
+                <th className="p-3.5">Provider</th>
+                <th className="p-3.5">Amount</th>
+                <th className="p-3.5">Order ID</th>
+                <th className="p-3.5">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant/30 text-body-sm">
+              {payments.map((p) => (
+                <tr key={p._id}>
+                  <td className="p-3.5 whitespace-nowrap">{formatDateTime(p.createdAt)}</td>
+                  <td className="p-3.5 uppercase">{p.type}</td>
+                  <td className="p-3.5 uppercase text-xs">{p.provider}</td>
+                  <td className="p-3.5 font-bold tabular-nums">{formatINR(p.amount)}</td>
+                  <td className="p-3.5 font-mono text-xs">{p.providerOrderId || p._id}</td>
+                  <td className="p-3.5"><StatusPill status={p.status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

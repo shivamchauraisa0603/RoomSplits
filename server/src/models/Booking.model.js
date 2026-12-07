@@ -16,6 +16,13 @@ const BookingSchema = new mongoose.Schema(
     checkOutDate: { type: Date },
     rentAmount: { type: Number, required: true },
     depositAmount: { type: Number, required: true },
+    isCommissionWaived: { type: Boolean, default: false },
+    commissionRate: { type: Number, default: 0 },
+    commissionAmount: { type: Number, default: 0 },
+    commissionPaid: { type: Boolean, default: false },
+    commissionPaymentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Payment' },
+    ownerDirectDueAmount: { type: Number, default: 0 },
+    ownerDirectPaid: { type: Boolean, default: false },
     agreementPublicId: { type: String },     // Cloudinary public_id
     rejectionReason: { type: String },
   },
