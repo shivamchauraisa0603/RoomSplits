@@ -3,6 +3,7 @@ import {
   AlertBanner,
   EmptyState,
   StatusPill,
+  compressImageForUpload,
   formatDate,
   formatDateTime,
   formatINR,
@@ -665,14 +666,18 @@ export function OwnerVerificationPage() {
     setError('');
     setSuccess('');
     try {
+      const [compressedId, compressedAuth] = await Promise.all([
+        idDoc ? compressImageForUpload(idDoc) : Promise.resolve(undefined),
+        authDoc ? compressImageForUpload(authDoc) : Promise.resolve(undefined),
+      ]);
       const payload = {
         businessName,
         upiId: upiId.trim(),
         bankAccountHolder: bankAccountHolder.trim(),
         bankAccountNumber: bankAccountNumber.trim(),
         ifscCode: ifscCode.trim().toUpperCase(),
-        idDocument: idDoc,
-        authorityDocument: authDoc,
+        idDocument: compressedId,
+        authorityDocument: compressedAuth,
       };
       const updated =
         profile && profile.idDocumentUrl
@@ -786,13 +791,36 @@ export function OwnerVerificationPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="text-label-sm uppercase text-on-surface-variant block mb-1">Identity Document (Aadhaar / PAN)</label>
-            <input type="file" onChange={(e) => setIdDoc(e.target.files?.[0])} className="text-body-sm" />
+            <input
+              type="file"
+              accept="image/*,application/pdf"
+              required={!profile?.idDocumentUrl}
+              onChange={(e) => setIdDoc(e.target.files?.[0])}
+              className="text-body-sm w-full"
+            />
+            {profile?.idDocumentUrl && (
+              <a href={profile.idDocumentUrl} target="_blank" rel="noreferrer" className="inline-block mt-1.5 text-xs text-primary font-semibold hover:underline">
+                View Uploaded ID Document ↗
+              </a>
+            )}
           </div>
           <div>
             <label className="text-label-sm uppercase text-on-surface-variant block mb-1">Property Authority / Deed</label>
-            <input type="file" onChange={(e) => setAuthDoc(e.target.files?.[0])} className="text-body-sm" />
+            <input
+              type="file"
+              accept="image/*,application/pdf"
+              required={!profile?.authorityDocumentUrl}
+              onChange={(e) => setAuthDoc(e.target.files?.[0])}
+              className="text-body-sm w-full"
+            />
+            {profile?.authorityDocumentUrl && (
+              <a href={profile.authorityDocumentUrl} target="_blank" rel="noreferrer" className="inline-block mt-1.5 text-xs text-primary font-semibold hover:underline">
+                View Uploaded Property Deed ↗
+              </a>
+            )}
           </div>
         </div>
+        <p className="text-xs text-on-surface-variant">Accepted: JPG, PNG, WEBP, or PDF (camera photos are auto-compressed).</p>
         <button type="submit" disabled={busy} className="px-6 h-11 rounded-xl bg-primary text-on-primary text-label-lg">
           {busy ? 'Uploading...' : 'Submit for Verification'}
         </button>

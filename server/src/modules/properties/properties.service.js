@@ -24,11 +24,34 @@ const formatProperty = (doc) => {
   };
 };
 
+const ensureOwnerKycSubmitted = async (ownerId) => {
+  const profile = await OwnerProfile.findOne({ userId: ownerId });
+  if (
+    !profile ||
+    !profile.idDocumentPublicId ||
+    !profile.authorityDocumentPublicId ||
+    (!profile.upiId && !(profile.bankAccountNumber && profile.ifscCode))
+  ) {
+    throw new AppError(
+      'Please submit your KYC documents and UPI/bank payout details before creating a property listing',
+      403,
+      ErrorCode.OWNER_NOT_VERIFIED,
+    );
+  }
+  if (profile.verificationStatus === VerificationStatus.REJECTED) {
+    throw new AppError(
+      'Your KYC verification was rejected. Please update your KYC details first.',
+      403,
+      ErrorCode.OWNER_NOT_VERIFIED,
+    );
+  }
+};
+
 const ensureVerifiedOwner = async (ownerId) => {
   const profile = await OwnerProfile.findOne({ userId: ownerId });
   if (!profile || profile.verificationStatus !== VerificationStatus.APPROVED) {
     throw new AppError(
-      'Owner account must be verified before creating or publishing properties',
+      'Owner account must be verified before publishing properties',
       403,
       ErrorCode.OWNER_NOT_VERIFIED,
     );
@@ -36,7 +59,7 @@ const ensureVerifiedOwner = async (ownerId) => {
 };
 
 const createPropertyService = async (ownerId, data) => {
-  await ensureVerifiedOwner(ownerId);
+  await ensureOwnerKycSubmitted(ownerId);
 
   const property = await Property.create({
     ownerId,

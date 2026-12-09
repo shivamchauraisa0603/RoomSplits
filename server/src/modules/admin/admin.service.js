@@ -230,6 +230,14 @@ const moderatePropertyService = async (adminId, propertyId, action, note, req) =
   if (!property) throw new AppError('Property not found', 404, ErrorCode.NOT_FOUND);
 
   if (action === 'approve') {
+    const ownerProfile = await OwnerProfile.findOne({ userId: property.ownerId }).select('verificationStatus');
+    if (!ownerProfile || ownerProfile.verificationStatus !== VerificationStatus.APPROVED) {
+      throw new AppError(
+        'Approve the Owner KYC verification first before approving this property listing.',
+        400,
+        ErrorCode.OWNER_NOT_VERIFIED,
+      );
+    }
     property.verificationStatus = VerificationStatus.APPROVED;
     property.verifiedBadge = true;
     property.isPublished = true;

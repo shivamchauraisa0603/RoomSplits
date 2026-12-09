@@ -1,6 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertBanner, EmptyState, StatusPill, formatDate, formatINR } from '../../components/Common';
+import {
+  AlertBanner,
+  EmptyState,
+  StatusPill,
+  compressImageForUpload,
+  formatDate,
+  formatINR,
+} from '../../components/Common';
 import { useLocationContext } from '../../context/LocationContext';
 import { extractErrorMessage, ownersApi, propertiesApi } from '../../lib/api';
 import type { OwnerProfile, Property, VisitSlot } from '../../types/api';
@@ -32,11 +39,11 @@ export function OwnerPropertiesPage() {
     name: '',
     description: '',
     address: '',
-    city: 'New Delhi',
-    locality: 'North Campus',
-    pincode: '110007',
-    lng: '77.2090',
-    lat: '28.6863',
+    city: '',
+    locality: '',
+    pincode: '',
+    lng: '',
+    lat: '',
     gender: 'unisex' as 'male' | 'female' | 'unisex',
     rules: 'No smoking, Quiet hours after 11 PM',
   });
@@ -161,9 +168,13 @@ export function OwnerPropertiesPage() {
   const handleUploadPhotos = async (id: string, files: FileList | null) => {
     if (!files || files.length === 0) return;
     setBusy(true);
+    setError('');
     try {
-      await propertiesApi.uploadPhotos(id, Array.from(files));
-      setSuccess('Photos uploaded.');
+      const compressed = await Promise.all(
+        Array.from(files).slice(0, 10).map((file) => compressImageForUpload(file)),
+      );
+      await propertiesApi.uploadPhotos(id, compressed);
+      setSuccess(`${compressed.length} photo(s) uploaded.`);
       await load();
     } catch (err) {
       setError(extractErrorMessage(err));
@@ -216,12 +227,13 @@ export function OwnerPropertiesPage() {
       {ownerProfile && ownerProfile.verificationStatus !== 'approved' && (
         <div className="rounded-xl bg-secondary-fixed/50 border border-secondary/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-body-sm text-on-secondary-fixed">
-            <strong>Owner KYC Required:</strong> Your account status is{' '}
-            <span className="uppercase font-bold">{ownerProfile.verificationStatus.replace(/_/g, ' ')}</span>.
-            Admin approval is required before creating or publishing a PG/hostel.
+            <strong>Owner KYC ({ownerProfile.verificationStatus.replace(/_/g, ' ')}):</strong>{' '}
+            {ownerProfile.idDocumentUrl && ownerProfile.authorityDocumentUrl
+              ? 'Your KYC & payout details are submitted. You can create a Draft property & upload photos right now while Admin reviews your KYC.'
+              : 'Upload your Aadhaar/PAN, Property Deed, and UPI/Bank payout details first to create property listings.'}
           </div>
           <Link to="/owner/verification" className="px-4 py-2 rounded-lg bg-secondary-container text-on-secondary text-label-md shrink-0 text-center">
-            Go to KYC Verification
+            {ownerProfile.idDocumentUrl ? 'View KYC Details' : 'Complete KYC Now'}
           </Link>
         </div>
       )}
@@ -280,24 +292,24 @@ export function OwnerPropertiesPage() {
             </div>
             <div>
               <label className="text-label-sm uppercase text-on-surface-variant block mb-1">6-Digit Pincode</label>
-              <input required pattern="\d{6}" value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value })} className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-outline-variant/50" />
+              <input required pattern="\d{6}" placeholder="e.g. 834001" value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })} className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-outline-variant/50" />
             </div>
             <div>
               <label className="text-label-sm uppercase text-on-surface-variant block mb-1">City</label>
-              <input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-outline-variant/50" />
+              <input required placeholder="e.g. Ranchi" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-outline-variant/50" />
             </div>
             <div>
               <label className="text-label-sm uppercase text-on-surface-variant block mb-1">Locality</label>
-              <input required value={form.locality} onChange={(e) => setForm({ ...form, locality: e.target.value })} className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-outline-variant/50" />
+              <input required placeholder="e.g. Lalpur" value={form.locality} onChange={(e) => setForm({ ...form, locality: e.target.value })} className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-outline-variant/50" />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-label-sm uppercase text-on-surface-variant block mb-1">Longitude</label>
-                <input required type="number" step="any" value={form.lng} onChange={(e) => setForm({ ...form, lng: e.target.value })} className="w-full h-10 px-2 rounded-lg bg-surface-container-low border border-outline-variant/50" />
+                <input required type="number" step="any" placeholder="Use GPS ↑" value={form.lng} onChange={(e) => setForm({ ...form, lng: e.target.value })} className="w-full h-10 px-2 rounded-lg bg-surface-container-low border border-outline-variant/50" />
               </div>
               <div>
                 <label className="text-label-sm uppercase text-on-surface-variant block mb-1">Latitude</label>
-                <input required type="number" step="any" value={form.lat} onChange={(e) => setForm({ ...form, lat: e.target.value })} className="w-full h-10 px-2 rounded-lg bg-surface-container-low border border-outline-variant/50" />
+                <input required type="number" step="any" placeholder="Use GPS ↑" value={form.lat} onChange={(e) => setForm({ ...form, lat: e.target.value })} className="w-full h-10 px-2 rounded-lg bg-surface-container-low border border-outline-variant/50" />
               </div>
             </div>
           </div>
@@ -386,7 +398,7 @@ export function OwnerPropertiesPage() {
         <EmptyState
           icon="domain_add"
           title="No properties listed yet"
-          description="Create your first PG or Hostel listing (requires approved Owner KYC)."
+          description="Create your first PG or Hostel draft right after submitting KYC."
         />
       ) : (
         <div className="space-y-5">

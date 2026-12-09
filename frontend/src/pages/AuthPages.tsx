@@ -83,16 +83,23 @@ export function AuthPage() {
     setBusy(true);
     const trimmedEmail = email.trim().toLowerCase();
     try {
+      const trimmedMobile = mobile.replace(/\D/g, '').slice(0, 10);
       const u =
         mode === 'login'
           ? await loginWithOtp(
-              authMethod === 'email' ? { email: trimmedEmail, otp } : { mobile, otp }
+              authMethod === 'email' ? { email: trimmedEmail, otp } : { mobile: trimmedMobile, otp }
             )
           : await registerWithOtp({
               name,
               otp,
+              otpChannel: authMethod,
               role,
-              ...(authMethod === 'email' ? { email: trimmedEmail } : { mobile }),
+              ...(authMethod === 'email'
+                ? {
+                    email: trimmedEmail,
+                    ...(trimmedMobile.length === 10 ? { mobile: trimmedMobile } : {}),
+                  }
+                : { mobile: trimmedMobile }),
             });
       navigate(u.role === 'owner' ? '/owner' : u.role === 'admin' ? '/admin' : '/');
     } catch (err) {
@@ -285,32 +292,54 @@ export function AuthPage() {
             </div>
 
             {authMethod === 'email' ? (
-              <div>
-                <label htmlFor="auth-email" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
-                  {mode === 'login' ? 'Registered Email Address' : 'Email Address (OTP sent here)'}
-                </label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    id="auth-email"
-                    required
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="aarav@university.edu.in"
-                    className="flex-1 h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-body-md"
-                  />
-                  <button
-                    type="button"
-                    disabled={sendingOtp || busy}
-                    onClick={handleSendOtp}
-                    className="px-4 h-11 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary text-label-md transition-colors shrink-0 disabled:opacity-50"
-                  >
-                    {sendingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
-                  </button>
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="auth-email" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+                    {mode === 'login' ? 'Registered Email Address' : 'Email Address (OTP sent here)'}
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="auth-email"
+                      required
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="owner@hostelname.in"
+                      className="flex-1 h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-body-md"
+                    />
+                    <button
+                      type="button"
+                      disabled={sendingOtp || busy}
+                      onClick={handleSendOtp}
+                      className="px-4 h-11 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary text-label-md transition-colors shrink-0 disabled:opacity-50"
+                    >
+                      {sendingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
+                    </button>
+                  </div>
                 </div>
+                {mode === 'register' && (
+                  <div>
+                    <label htmlFor="auth-contact-mobile" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+                      10-Digit Mobile Number {role === 'owner' ? '(Recommended for Owner Contact)' : '(Optional)'}
+                    </label>
+                    <input
+                      id="auth-contact-mobile"
+                      inputMode="numeric"
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      placeholder="9876543210"
+                      className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-body-md tabular-nums"
+                    />
+                  </div>
+                )}
               </div>
             ) : (
-              <div>
+              <div className="space-y-2">
+                {mode === 'register' && (
+                  <p className="text-xs text-secondary bg-secondary-fixed/50 border border-secondary/30 rounded-lg px-3 py-2">
+                    SMS OTP requires carrier DLT verification. Switch to <strong>Email OTP</strong> above to register instantly (you can also save your mobile number right below Email).
+                  </p>
+                )}
                 <label htmlFor="auth-mobile" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
                   {mode === 'login' ? 'Registered Mobile Number' : '10-Digit Mobile Number (OTP sent here)'}
                 </label>
@@ -372,35 +401,37 @@ export function AuthPage() {
             </p>
           </form>
 
-          <div className="p-3 rounded-xl bg-surface-container-low text-body-sm text-on-surface-variant flex flex-wrap items-center justify-between gap-2">
-            <span>Demo accounts:</span>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('login');
-                  setMobile('9822222222');
-                  setEmail('aarav.sharma@du.ac.in');
-                  resetOtpState();
-                }}
-                className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-label-sm text-primary"
-              >
-                Student (aarav.sharma@du.ac.in)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('login');
-                  setMobile('9811111111');
-                  setEmail('rajesh@trinityestates.in');
-                  resetOtpState();
-                }}
-                className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-label-sm text-primary"
-              >
-                Owner (rajesh@trinityestates.in)
-              </button>
+          {import.meta.env.DEV && (
+            <div className="p-3 rounded-xl bg-surface-container-low text-body-sm text-on-surface-variant flex flex-wrap items-center justify-between gap-2">
+              <span>Demo accounts:</span>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setMobile('9822222222');
+                    setEmail('aarav.sharma@du.ac.in');
+                    resetOtpState();
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-label-sm text-primary"
+                >
+                  Student (aarav.sharma@du.ac.in)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setMobile('9811111111');
+                    setEmail('rajesh@trinityestates.in');
+                    resetOtpState();
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-label-sm text-primary"
+                >
+                  Owner (rajesh@trinityestates.in)
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="pt-3 border-t border-outline-variant/30 flex flex-wrap items-center justify-between gap-2 text-body-sm text-on-surface-variant">
             <span>Are you a Governance Ombudsman?</span>

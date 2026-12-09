@@ -128,9 +128,9 @@ const registerService = async (arg1, arg2, arg3, arg4, arg5) => {
     typeof arg1 === 'object' && arg1 !== null
       ? arg1
       : { name: arg1, mobile: arg2, otp: arg3, role: arg4, email: arg5 };
-  const { name, mobile, otp, role } = opts;
+  const { name, mobile, otp, role, otpChannel } = opts;
   const normalizedEmail = opts.email ? opts.email.trim().toLowerCase() : undefined;
-  const usingEmailOtp = Boolean(normalizedEmail && !mobile);
+  const usingEmailOtp = otpChannel === 'email' || Boolean(normalizedEmail && (!mobile || otpChannel !== 'mobile'));
 
   if (!mobile && !normalizedEmail) {
     throw new AppError(

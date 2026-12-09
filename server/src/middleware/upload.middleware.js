@@ -14,8 +14,8 @@ const fileFilter = (_req, file, cb) => {
   }
 };
 
-// For property photos — max 5MB
-const photoUpload = multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024 } });
+// For property photos — max 10MB (frontend auto-compresses large camera images)
+const photoUpload = multer({ storage, fileFilter, limits: { fileSize: 10 * 1024 * 1024 } });
 
 // For documents (ID, agreements, evidence) — max 10MB
 const documentUpload = multer({ storage, fileFilter, limits: { fileSize: 10 * 1024 * 1024 } });

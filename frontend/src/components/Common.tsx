@@ -7,6 +7,42 @@ export function formatINR(amount: number | undefined | null): string {
   return `₹${val.toLocaleString('en-IN')}`;
 }
 
+/** Downscales large raster camera photos in the browser before upload (keeps PDFs & small images untouched) */
+export async function compressImageForUpload(file: File, maxDimension = 1600, quality = 0.84): Promise<File> {
+  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.size <= 450 * 1024) {
+    return file;
+  }
+  try {
+    const imgUrl = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Image decode failed'));
+      el.src = imgUrl;
+    });
+    URL.revokeObjectURL(imgUrl);
+
+    const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), 'image/jpeg', quality),
+    );
+    if (!blob || blob.size >= file.size) return file;
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'photo';
+    return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
+  } catch {
+    return file;
+  }
+}
+
 export function formatDate(value?: string): string {
   if (!value) return '—';
   const d = new Date(value);

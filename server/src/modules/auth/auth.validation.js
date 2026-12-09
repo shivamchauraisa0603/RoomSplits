@@ -26,6 +26,7 @@ const registerSchema = z
     mobile: z.string().regex(/^[6-9]\d{9}$/, 'Invalid Indian mobile number').optional(),
     email: z.string().trim().toLowerCase().email('Invalid email address').optional(),
     otp: z.string().length(6, 'OTP must be 6 digits'),
+    otpChannel: z.enum(['email', 'mobile']).optional(),
     role: z.enum(['student', 'owner']),
   })
   .refine((data) => Boolean(data.mobile || data.email), {

@@ -23,6 +23,7 @@ interface AuthContextValue {
     mobile?: string;
     email?: string;
     otp: string;
+    otpChannel?: 'email' | 'mobile';
     role: 'student' | 'owner';
   }) => Promise<AuthUser>;
   loginAdmin: (email: string, password: string) => Promise<AuthUser>;
@@ -86,6 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     mobile?: string;
     email?: string;
     otp: string;
+    otpChannel?: 'email' | 'mobile';
     role: 'student' | 'owner';
   }) => {
     const res = await authApi.register(payload);

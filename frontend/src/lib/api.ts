@@ -165,7 +165,14 @@ export const authApi = {
       )
       .then((r) => r.data.data),
 
-  register: (payload: { name: string; mobile?: string; email?: string; otp: string; role: 'student' | 'owner' }) =>
+  register: (payload: {
+    name: string;
+    mobile?: string;
+    email?: string;
+    otp: string;
+    otpChannel?: 'email' | 'mobile';
+    role: 'student' | 'owner';
+  }) =>
     api.post<ApiResponse<{ accessToken: string; user: AuthUser }>>('/auth/register', payload).then((r) => r.data.data),
 
   login: (payload: { mobile?: string; email?: string; otp: string }) =>
