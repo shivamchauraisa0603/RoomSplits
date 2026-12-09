@@ -6,7 +6,15 @@ const { OwnerProfile } = require('../../models/OwnerProfile.model');
 const { Role } = require('../../constants/roles');
 const { AppError } = require('../../utils/appError.util');
 const { ErrorCode } = require('../../constants/errorCodes');
-const { storeOtp, verifyOtp, checkSendRateLimit, recordSendAttempt, sendOtpSms } = require('../../utils/otp.util');
+const {
+  storeOtp,
+  verifyOtp,
+  checkSendRateLimit,
+  recordSendAttempt,
+  sendOtpSms,
+  hasEmailDelivery,
+  hasSmsDelivery,
+} = require('../../utils/otp.util');
 const { signAccessToken, signRefreshToken, verifyRefreshToken } = require('../../utils/jwt.util');
 const redis = require('../../config/redis');
 const { env } = require('../../config/env');
@@ -85,6 +93,14 @@ const sendOtpService = async (arg1, arg2) => {
   }
 
   if (mobile) {
+    if (!normalizedEmail && !hasSmsDelivery() && !env.ALLOW_DEV_OTP) {
+      throw new AppError(
+        'Mobile OTP service is unavailable for now. Please sign in or register using Email OTP.',
+        503,
+        ErrorCode.INTERNAL_ERROR,
+      );
+    }
+
     const existingUser = await User.findOne({ mobile }).select('role isSuspended');
 
     if (mode === 'register' && existingUser) {
@@ -265,7 +281,13 @@ const logoutService = async (userId) => {
   await redis.del(`${REFRESH_TOKEN_PREFIX}${userId}`);
 };
 
+const getAuthCapabilitiesService = () => ({
+  smsOtpAvailable: hasSmsDelivery() || env.ALLOW_DEV_OTP,
+  emailOtpAvailable: hasEmailDelivery(),
+});
+
 module.exports = {
+  getAuthCapabilitiesService,
   sendOtpService,
   registerService,
   loginService,

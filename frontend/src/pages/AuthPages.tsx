@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertBanner } from '../components/Common';
 import { RoomsplitsKeyMark, RoomsplitsLogo } from '../components/RoomsplitsLogo';
@@ -21,11 +21,19 @@ export function AuthPage() {
   const [otpSent, setOtpSent] = useState(false);
   const [sendingOtp, setSendingOtp] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [smsOtpAvailable, setSmsOtpAvailable] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const { loginWithOtp, registerWithOtp } = useAuth();
   const { location, openLocationModal } = useLocationContext();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    authApi
+      .getCapabilities()
+      .then((cap) => setSmsOtpAvailable(Boolean(cap.smsOtpAvailable)))
+      .catch(() => setSmsOtpAvailable(false));
+  }, []);
 
   const resetOtpState = () => {
     setOtp('');
@@ -46,6 +54,10 @@ export function AuthPage() {
         return;
       }
     } else {
+      if (!smsOtpAvailable) {
+        setError('Mobile OTP service is unavailable for now. Please use Email OTP instead.');
+        return;
+      }
       if (!/^[6-9]\d{9}$/.test(mobile)) {
         setError('Enter a valid 10-digit Indian mobile number starting with 6-9.');
         return;
@@ -287,6 +299,11 @@ export function AuthPage() {
                 >
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">smartphone</span>
                   <span>Mobile OTP</span>
+                  {!smsOtpAvailable && (
+                    <span className="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold uppercase">
+                      Soon
+                    </span>
+                  )}
                 </button>
               </div>
             </div>
@@ -333,13 +350,39 @@ export function AuthPage() {
                   </div>
                 )}
               </div>
+            ) : !smsOtpAvailable ? (
+              <div
+                role="status"
+                className="rounded-xl bg-secondary-fixed/50 border border-secondary/40 p-4 space-y-2.5"
+              >
+                <div className="flex items-start gap-2.5">
+                  <span className="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5" aria-hidden="true">
+                    sms_failed
+                  </span>
+                  <div className="space-y-1">
+                    <p className="text-title-sm text-on-surface font-bold">
+                      Mobile OTP Service Unavailable for Now
+                    </p>
+                    <p className="text-body-sm text-on-surface-variant">
+                      SMS OTP verification is temporarily unavailable. Please use <strong>Email OTP</strong> to{' '}
+                      {mode === 'login' ? 'sign in' : 'register'} right now
+                      {mode === 'register' ? ' (you can also save your mobile number right below Email).' : '.'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMethod('email');
+                    resetOtpState();
+                  }}
+                  className="px-4 py-2 rounded-lg bg-primary text-on-primary text-label-md font-semibold"
+                >
+                  Use Email OTP Instead →
+                </button>
+              </div>
             ) : (
               <div className="space-y-2">
-                {mode === 'register' && (
-                  <p className="text-xs text-secondary bg-secondary-fixed/50 border border-secondary/30 rounded-lg px-3 py-2">
-                    SMS OTP requires carrier DLT verification. Switch to <strong>Email OTP</strong> above to register instantly (you can also save your mobile number right below Email).
-                  </p>
-                )}
                 <label htmlFor="auth-mobile" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
                   {mode === 'login' ? 'Registered Mobile Number' : '10-Digit Mobile Number (OTP sent here)'}
                 </label>
@@ -365,29 +408,33 @@ export function AuthPage() {
               </div>
             )}
 
-            <div>
-              <label htmlFor="auth-otp" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
-                6-Digit OTP
-              </label>
-              <input
-                id="auth-otp"
-                required
-                inputMode="numeric"
-                maxLength={6}
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="Enter 6-digit OTP"
-                className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-body-md tracking-widest tabular-nums"
-              />
-            </div>
+            {(authMethod === 'email' || smsOtpAvailable) && (
+              <>
+                <div>
+                  <label htmlFor="auth-otp" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
+                    6-Digit OTP
+                  </label>
+                  <input
+                    id="auth-otp"
+                    required
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="Enter 6-digit OTP"
+                    className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-body-md tracking-widest tabular-nums"
+                  />
+                </div>
 
-            <button
-              type="submit"
-              disabled={busy || otp.length !== 6}
-              className="w-full h-12 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-label-lg shadow-md transition-colors disabled:opacity-50"
-            >
-              {busy ? 'Verifying...' : mode === 'login' ? 'Verify OTP & Sign In' : 'Create Account'}
-            </button>
+                <button
+                  type="submit"
+                  disabled={busy || otp.length !== 6}
+                  className="w-full h-12 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-label-lg shadow-md transition-colors disabled:opacity-50"
+                >
+                  {busy ? 'Verifying...' : mode === 'login' ? 'Verify OTP & Sign In' : 'Create Account'}
+                </button>
+              </>
+            )}
             <p className="text-body-sm text-on-surface-variant text-center">
               By continuing, you agree to our{' '}
               <Link to="/privacy-policy" className="text-primary font-semibold hover:underline">

@@ -1,5 +1,5 @@
 const { Router } = require('express');
-const { sendOtp, register, login, adminLogin, refresh, logout } = require('./auth.controller');
+const { getCapabilities, sendOtp, register, login, adminLogin, refresh, logout } = require('./auth.controller');
 const { validate } = require('../../middleware/validate.middleware');
 const { authenticate } = require('../../middleware/auth.middleware');
 const { otpRateLimit, authRateLimit } = require('../../middleware/rateLimit.middleware');
@@ -11,6 +11,9 @@ const {
 } = require('./auth.validation');
 
 const router = Router();
+
+// GET /api/v1/auth/capabilities
+router.get('/capabilities', getCapabilities);
 
 // POST /api/v1/auth/send-otp
 router.post('/send-otp', otpRateLimit, validate(sendOtpSchema), sendOtp);

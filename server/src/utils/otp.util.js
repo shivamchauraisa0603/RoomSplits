@@ -34,6 +34,7 @@ const getMailTransporter = () => {
 };
 
 const hasEmailDelivery = () => Boolean(getBrevoApiKey() || getMailTransporter());
+const hasSmsDelivery = () => Boolean(env.MSG91_API_KEY && env.MSG91_TEMPLATE_ID);
 
 const generateOtp = () => Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -287,4 +288,6 @@ module.exports = {
   sendOtpSms,
   getMailTransporter,
   verifyMailConnection,
+  hasEmailDelivery,
+  hasSmsDelivery,
 };

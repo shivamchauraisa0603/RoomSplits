@@ -1,4 +1,5 @@
 const {
+  getAuthCapabilitiesService,
   sendOtpService,
   registerService,
   loginService,
@@ -18,6 +19,14 @@ const getRefreshCookieOptions = () => ({
   maxAge: 7 * 24 * 60 * 60 * 1000,
 });
 
+const getCapabilities = async (_req, res, next) => {
+  try {
+    sendSuccess(res, getAuthCapabilitiesService());
+  } catch (err) {
+    next(err);
+  }
+};
+
 const sendOtp = async (req, res, next) => {
   try {
     const extra = await sendOtpService({
@@ -33,8 +42,8 @@ const sendOtp = async (req, res, next) => {
 
 const register = async (req, res, next) => {
   try {
-    const { name, mobile, otp, role, email } = req.body;
-    const result = await registerService({ name, mobile, otp, role, email });
+    const { name, mobile, otp, otpChannel, role, email } = req.body;
+    const result = await registerService({ name, mobile, otp, otpChannel, role, email });
     res.cookie('refreshToken', result.refreshToken, getRefreshCookieOptions());
     sendSuccess(res, { accessToken: result.accessToken, user: result.user }, 201);
   } catch (err) {
@@ -92,4 +101,4 @@ const logout = async (req, res, next) => {
   }
 };
 
-module.exports = { sendOtp, register, login, adminLogin, refresh, logout };
+module.exports = { getCapabilities, sendOtp, register, login, adminLogin, refresh, logout };

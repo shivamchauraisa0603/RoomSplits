@@ -157,6 +157,11 @@ function unwrapList<T>(res: { data: ApiResponse<T[] | { items: T[]; meta?: ApiMe
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
 export const authApi = {
+  getCapabilities: () =>
+    api
+      .get<ApiResponse<{ smsOtpAvailable: boolean; emailOtpAvailable: boolean }>>('/auth/capabilities')
+      .then((r) => r.data.data),
+
   sendOtp: (payload: { mobile?: string; email?: string; mode?: 'login' | 'register' }) =>
     api
       .post<ApiResponse<{ message: string; devOtp?: string; sentVia?: 'sms' | 'email' | 'dev'; maskedEmail?: string }>>(
