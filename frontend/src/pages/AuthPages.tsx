@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertBanner } from '../components/Common';
 import { RoomsplitsKeyMark, RoomsplitsLogo } from '../components/RoomsplitsLogo';
 import { SeoHead } from '../components/SeoHead';
+import { SiteFooter } from '../components/SiteFooter';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
 import { authApi, extractErrorMessage } from '../lib/api';
@@ -607,6 +608,8 @@ export function AdminLoginPage() {
           </div>
         </div>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

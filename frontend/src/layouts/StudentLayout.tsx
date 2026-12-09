@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { RoomsplitsLogo } from '../components/RoomsplitsLogo';
+import { SiteFooter } from '../components/SiteFooter';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
 import { usersApi } from '../lib/api';
@@ -317,26 +318,7 @@ export function StudentLayout() {
         <Outlet />
       </main>
 
-      <footer className="bg-surface-container-low border-t border-outline-variant/40 mt-12 pb-24 lg:pb-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <RoomsplitsLogo compact badgeText="Zero Brokerage" />
-            </div>
-            <p className="text-body-sm text-on-surface-variant mt-2">
-              Verified student PGs &amp; hostels, ₹9 scheduled inspections, and Verified Move-In Checklist &amp; Direct Owner Payment.
-            </p>
-          </div>
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4 text-label-md text-on-surface-variant">
-            <Link to="/" className="hover:text-primary">Explore PGs</Link>
-            <Link to="/compare" className="hover:text-primary">Compare</Link>
-            <Link to="/owner" className="hover:text-primary">Host Hub</Link>
-            <Link to="/privacy-policy" className="hover:text-primary">Privacy Policy</Link>
-            <Link to="/terms" className="hover:text-primary">Terms &amp; Refunds</Link>
-            <Link to="/admin/login" className="hover:text-primary">Governance Console</Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter hasMobileTabBar />
 
       {/* Mobile Bottom Navigation Bar */}
       <nav

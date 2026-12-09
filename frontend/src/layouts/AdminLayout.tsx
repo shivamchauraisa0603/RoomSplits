@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { RoomsplitsLogo } from '../components/RoomsplitsLogo';
 import { SeoHead } from '../components/SeoHead';
+import { SiteFooter } from '../components/SiteFooter';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
 
@@ -108,11 +109,13 @@ export function AdminLayout() {
         </nav>
       </header>
 
-      <main id="main-content" className="w-full pt-[106px] sm:pt-[112px] flex-1 pb-safe">
+      <main id="main-content" className="w-full pt-[106px] sm:pt-[112px] flex-1">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
           <Outlet />
         </div>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }
