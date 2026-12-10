@@ -65,13 +65,13 @@ export function StudentLayout() {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     isActive
-      ? 'px-3 py-2 rounded-lg bg-surface-container-high text-primary font-bold text-label-md transition-all flex items-center gap-1.5 whitespace-nowrap'
-      : 'px-3 py-2 rounded-lg text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all flex items-center gap-1.5 whitespace-nowrap';
+      ? 'px-3.5 py-2 rounded-xl bg-primary text-on-primary font-extrabold text-label-md shadow-sm transition-all flex items-center gap-1.5 whitespace-nowrap'
+      : 'px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-primary-fixed/40 border border-outline-variant/50 hover:border-primary/40 text-on-surface hover:text-primary font-bold text-label-md transition-all flex items-center gap-1.5 whitespace-nowrap';
 
   const mobileTabClass = ({ isActive }: { isActive: boolean }) =>
     isActive
-      ? 'flex flex-col items-center justify-center py-1.5 text-primary font-bold'
-      : 'flex flex-col items-center justify-center py-1.5 text-on-surface-variant';
+      ? 'flex flex-col items-center justify-center py-1.5 px-1 mx-0.5 my-1 rounded-xl bg-primary-fixed/80 text-primary font-extrabold shadow-sm transition-all'
+      : 'flex flex-col items-center justify-center py-1.5 px-1 mx-0.5 my-1 rounded-xl text-on-surface font-bold hover:bg-surface-container-low transition-all';
 
   return (
     <div className="min-h-screen flex flex-col doodle-wallpaper text-on-surface overflow-x-clip">
@@ -124,22 +124,40 @@ export function StudentLayout() {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex flex-1 justify-center items-center gap-0.5 xl:gap-1 min-w-0 overflow-x-auto"
+            className="hidden lg:flex flex-1 justify-center items-center gap-1.5 min-w-0 overflow-x-auto"
           >
             <NavLink to="/" end className={navLinkClass}>
               Explore PGs
             </NavLink>
             <NavLink to="/compare" className={navLinkClass}>
-              <span>Compare</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-surface-container-highest text-primary text-label-sm">
-                {compareIds.length}
-              </span>
+              {({ isActive }) => (
+                <>
+                  <span>Compare</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-label-sm font-extrabold ${
+                      isActive ? 'bg-on-primary text-primary' : 'bg-primary-fixed text-primary'
+                    }`}
+                  >
+                    {compareIds.length}
+                  </span>
+                </>
+              )}
             </NavLink>
             <NavLink to="/visits" className={navLinkClass}>
-              <span>₹9 Visits</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-label-sm">
-                Live
-              </span>
+              {({ isActive }) => (
+                <>
+                  <span>₹9 Visits</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-label-sm font-extrabold ${
+                      isActive
+                        ? 'bg-secondary-container text-on-secondary'
+                        : 'bg-secondary-fixed text-on-secondary-fixed-variant'
+                    }`}
+                  >
+                    Live
+                  </span>
+                </>
+              )}
             </NavLink>
             <NavLink to="/tenancy" className={navLinkClass}>
               My Tenancy &amp; Checklists
@@ -264,26 +282,66 @@ export function StudentLayout() {
         {mobileMenuOpen && (
           <div
             id="mobile-quick-drawer"
-            className="lg:hidden border-t border-outline-variant/30 bg-surface-container-lowest px-4 py-3 space-y-2 shadow-lg"
+            className="lg:hidden border-t border-outline-variant/30 bg-surface-container-lowest px-4 py-3 space-y-2.5 shadow-lg"
           >
             <div className="grid grid-cols-2 gap-2">
               <Link
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-label-md font-bold text-on-surface flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">explore</span>
+                Explore PGs
+              </Link>
+              <Link
+                to="/compare"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-label-md font-bold text-on-surface flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">compare_arrows</span>
+                Compare ({compareIds.length})
+              </Link>
+              <Link
+                to="/visits"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-label-md font-bold text-on-surface flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-secondary text-[18px]" aria-hidden="true">calendar_month</span>
+                ₹9 Visits Live
+              </Link>
+              <Link
+                to="/tenancy"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-label-md font-bold text-on-surface flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-tertiary text-[18px]" aria-hidden="true">shield_lock</span>
+                My Tenancy
+              </Link>
+              <Link
+                to="/support"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-label-md font-bold text-on-surface flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">support_agent</span>
+                Support
+              </Link>
+              <Link
                 to="/owner"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2.5 rounded-xl bg-surface-container-low text-label-md text-on-surface flex items-center gap-2"
+                className="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-label-md font-bold text-on-surface flex items-center gap-2"
               >
                 <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">home_work</span>
                 Host Portal
               </Link>
-              <Link
-                to="/admin/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2.5 rounded-xl bg-surface-container-low text-label-md text-on-surface flex items-center gap-2"
-              >
-                <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">gavel</span>
-                Admin Console
-              </Link>
             </div>
+            <Link
+              to="/admin/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-label-md font-bold text-on-surface flex items-center justify-center gap-2"
+            >
+              <span className="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">gavel</span>
+              Admin Console
+            </Link>
             <button
               type="button"
               onClick={() => {
@@ -323,27 +381,47 @@ export function StudentLayout() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-lg border-t border-outline-variant/40 grid grid-cols-5 px-1 pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.05)]"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/98 backdrop-blur-lg border-t-2 border-primary/20 grid grid-cols-5 px-1 pb-safe shadow-[0_-4px_18px_rgba(19,27,46,0.10)]"
       >
         <NavLink to="/" end className={mobileTabClass}>
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
-          <span className="text-[10px] mt-0.5">Explore</span>
+          {({ isActive }) => (
+            <>
+              <span className={`material-symbols-outlined text-[22px] ${isActive ? 'material-symbols-filled' : ''}`} aria-hidden="true">explore</span>
+              <span className="text-[11px] font-bold tracking-tight mt-0.5">Explore</span>
+            </>
+          )}
         </NavLink>
         <NavLink to="/compare" className={mobileTabClass}>
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
-          <span className="text-[10px] mt-0.5">Compare ({compareIds.length})</span>
+          {({ isActive }) => (
+            <>
+              <span className={`material-symbols-outlined text-[22px] ${isActive ? 'material-symbols-filled' : ''}`} aria-hidden="true">compare_arrows</span>
+              <span className="text-[11px] font-bold tracking-tight mt-0.5">Compare ({compareIds.length})</span>
+            </>
+          )}
         </NavLink>
         <NavLink to="/visits" className={mobileTabClass}>
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
-          <span className="text-[10px] mt-0.5">₹9 Visits</span>
+          {({ isActive }) => (
+            <>
+              <span className={`material-symbols-outlined text-[22px] ${isActive ? 'material-symbols-filled' : ''}`} aria-hidden="true">calendar_month</span>
+              <span className="text-[11px] font-bold tracking-tight mt-0.5">₹9 Visits</span>
+            </>
+          )}
         </NavLink>
         <NavLink to="/tenancy" className={mobileTabClass}>
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">shield_lock</span>
-          <span className="text-[10px] mt-0.5">Tenancy</span>
+          {({ isActive }) => (
+            <>
+              <span className={`material-symbols-outlined text-[22px] ${isActive ? 'material-symbols-filled' : ''}`} aria-hidden="true">shield_lock</span>
+              <span className="text-[11px] font-bold tracking-tight mt-0.5">Tenancy</span>
+            </>
+          )}
         </NavLink>
         <NavLink to="/support" className={mobileTabClass}>
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">support_agent</span>
-          <span className="text-[10px] mt-0.5">Support</span>
+          {({ isActive }) => (
+            <>
+              <span className={`material-symbols-outlined text-[22px] ${isActive ? 'material-symbols-filled' : ''}`} aria-hidden="true">support_agent</span>
+              <span className="text-[11px] font-bold tracking-tight mt-0.5">Support</span>
+            </>
+          )}
         </NavLink>
       </nav>
     </div>
