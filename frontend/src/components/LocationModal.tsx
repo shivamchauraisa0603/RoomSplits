@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CAMPUS_PRESETS, useLocationContext } from '../context/LocationContext';
+import { useLocationContext } from '../context/LocationContext';
 
 export function LocationModal() {
   const {
@@ -135,29 +135,8 @@ export function LocationModal() {
           </div>
         </div>
 
-        {/* Popular Campus Presets */}
-        <div className="space-y-2">
-          <div className="text-label-sm uppercase tracking-wider text-outline">Quick-Select Popular Campuses</div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {CAMPUS_PRESETS.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => setPresetLocation({ ...preset, radiusKm: radius })}
-                className="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-left border border-outline-variant/40 transition-colors"
-              >
-                <div className="text-label-md text-on-surface flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">school</span>
-                  <span className="truncate">{preset.label}</span>
-                </div>
-                <div className="text-body-sm text-on-surface-variant mt-0.5">{preset.city}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* Manual City Input */}
-        <form onSubmit={handleManualSubmit} className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-outline-variant/30">
+        <form onSubmit={handleManualSubmit} className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-outline-variant/30">
           <label htmlFor="location-manual-city" className="sr-only">
             City or campus name
           </label>
@@ -166,11 +145,11 @@ export function LocationModal() {
             value={manualCity}
             onChange={(e) => setManualCity(e.target.value)}
             placeholder="Or type any city (e.g. Kota, Mumbai, Jaipur)..."
-            className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-body-md focus:outline-none focus:border-primary"
+            className="w-full sm:flex-1 h-12 min-h-[48px] px-4 rounded-xl bg-surface-container-low border border-outline-variant/50 text-base sm:text-body-md focus:outline-none focus:border-primary"
           />
           <button
             type="submit"
-            className="px-4 min-h-[44px] rounded-xl bg-surface-container-high text-primary text-label-md font-bold shrink-0"
+            className="w-full sm:w-auto px-5 h-12 min-h-[48px] rounded-xl bg-surface-container-high text-primary text-label-md font-bold shrink-0"
           >
             Set City
           </button>

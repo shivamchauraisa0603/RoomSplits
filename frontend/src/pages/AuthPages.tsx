@@ -122,11 +122,11 @@ export function AuthPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-10">
       <SeoHead title="Sign In or Register | Roomsplits" canonicalPath="/login" noIndex />
       <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden bg-surface-container-lowest border border-outline-variant/40 shadow-xl">
-        {/* Left white-theme trust panel */}
-        <div className="lg:col-span-5 bg-surface-container-low p-6 sm:p-8 flex flex-col justify-between gap-6 border-b lg:border-b-0 lg:border-r border-outline-variant/40">
+        {/* Left white-theme trust panel (shown below form on mobile) */}
+        <div className="order-2 lg:order-1 lg:col-span-5 bg-surface-container-low p-5 sm:p-8 flex flex-col justify-between gap-6 border-t lg:border-t-0 lg:border-r border-outline-variant/40">
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#131829] text-white shadow-sm">
               <RoomsplitsKeyMark className="w-8 h-5 text-white" />
@@ -172,8 +172,8 @@ export function AuthPage() {
           </button>
         </div>
 
-        {/* Right Form */}
-        <div className="lg:col-span-7 p-6 sm:p-8 space-y-5">
+        {/* Right Form (primary first on mobile) */}
+        <div className="order-1 lg:order-2 lg:col-span-7 p-4 sm:p-8 space-y-5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <span className="text-label-sm uppercase tracking-wider text-primary font-bold">
@@ -257,7 +257,7 @@ export function AuthPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Aarav Sharma"
-                    className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-body-md"
+                    className="w-full h-12 min-h-[48px] px-4 rounded-xl bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-base sm:text-body-md"
                   />
                 </div>
               </>
@@ -314,7 +314,7 @@ export function AuthPage() {
                   <label htmlFor="auth-email" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
                     {mode === 'login' ? 'Registered Email Address' : 'Email Address (OTP sent here)'}
                   </label>
-                  <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2.5">
                     <input
                       id="auth-email"
                       required
@@ -322,13 +322,13 @@ export function AuthPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="owner@hostelname.in"
-                      className="flex-1 h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-body-md"
+                      className="w-full sm:flex-1 h-12 min-h-[48px] px-4 rounded-xl bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-base sm:text-body-md"
                     />
                     <button
                       type="button"
                       disabled={sendingOtp || busy}
                       onClick={handleSendOtp}
-                      className="px-4 h-11 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary text-label-md transition-colors shrink-0 disabled:opacity-50"
+                      className="w-full sm:w-auto px-5 h-12 min-h-[48px] rounded-xl bg-secondary-container hover:bg-secondary text-on-secondary text-label-md font-bold transition-colors shrink-0 disabled:opacity-50"
                     >
                       {sendingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
                     </button>
@@ -345,7 +345,7 @@ export function AuthPage() {
                       value={mobile}
                       onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                       placeholder="9876543210"
-                      className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-body-md tabular-nums"
+                      className="w-full h-12 min-h-[48px] px-4 rounded-xl bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-base sm:text-body-md tabular-nums"
                     />
                   </div>
                 )}
@@ -386,7 +386,7 @@ export function AuthPage() {
                 <label htmlFor="auth-mobile" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
                   {mode === 'login' ? 'Registered Mobile Number' : '10-Digit Mobile Number (OTP sent here)'}
                 </label>
-                <div className="flex flex-col sm:flex-row gap-2">
+                <div className="flex flex-col sm:flex-row gap-2.5">
                   <input
                     id="auth-mobile"
                     required
@@ -394,13 +394,13 @@ export function AuthPage() {
                     value={mobile}
                     onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder="9876543210"
-                    className="flex-1 h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-body-md tabular-nums"
+                    className="w-full sm:flex-1 h-12 min-h-[48px] px-4 rounded-xl bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-base sm:text-body-md tabular-nums"
                   />
                   <button
                     type="button"
                     disabled={sendingOtp || busy}
                     onClick={handleSendOtp}
-                    className="px-4 h-11 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary text-label-md transition-colors shrink-0 disabled:opacity-50"
+                    className="w-full sm:w-auto px-5 h-12 min-h-[48px] rounded-xl bg-secondary-container hover:bg-secondary text-on-secondary text-label-md font-bold transition-colors shrink-0 disabled:opacity-50"
                   >
                     {sendingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
                   </button>
@@ -422,7 +422,7 @@ export function AuthPage() {
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="Enter 6-digit OTP"
-                    className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-body-md tracking-widest tabular-nums"
+                    className="w-full h-12 min-h-[48px] px-4 rounded-xl bg-surface-container-low border border-outline-variant/50 focus:outline-none focus:border-primary text-base sm:text-body-md tracking-widest tabular-nums"
                   />
                 </div>
 
