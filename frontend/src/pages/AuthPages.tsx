@@ -96,6 +96,11 @@ export function AuthPage() {
     const trimmedEmail = email.trim().toLowerCase();
     try {
       const trimmedMobile = mobile.replace(/\D/g, '').slice(0, 10);
+      if (mode === 'register' && role === 'owner' && !/^[6-9]\d{9}$/.test(trimmedMobile)) {
+        setError('Enter a valid 10-digit Indian mobile number starting with 6-9 (required for Owner registration).');
+        setBusy(false);
+        return;
+      }
       const u =
         mode === 'login'
           ? await loginWithOtp(
@@ -337,11 +342,14 @@ export function AuthPage() {
                 {mode === 'register' && (
                   <div>
                     <label htmlFor="auth-contact-mobile" className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
-                      10-Digit Mobile Number {role === 'owner' ? '(Recommended for Owner Contact)' : '(Optional)'}
+                      10-Digit Mobile Number {role === 'owner' ? '* (Required for Owner Contact)' : '(Optional)'}
                     </label>
                     <input
                       id="auth-contact-mobile"
                       inputMode="numeric"
+                      required={role === 'owner'}
+                      pattern={role === 'owner' ? '[6-9]\\d{9}' : undefined}
+                      title={role === 'owner' ? 'Enter a valid 10-digit Indian mobile number starting with 6-9' : undefined}
                       value={mobile}
                       onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                       placeholder="9876543210"

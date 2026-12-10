@@ -155,6 +155,13 @@ const registerService = async (arg1, arg2, arg3, arg4, arg5) => {
       ErrorCode.VALIDATION_ERROR,
     );
   }
+  if (role === Role.OWNER && !mobile) {
+    throw new AppError(
+      '10-digit mobile number is required for Owner registration',
+      422,
+      ErrorCode.VALIDATION_ERROR,
+    );
+  }
 
   if (mobile) {
     const existing = await User.findOne({ mobile });

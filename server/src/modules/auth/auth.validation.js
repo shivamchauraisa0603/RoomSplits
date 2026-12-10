@@ -31,6 +31,10 @@ const registerSchema = z
   })
   .refine((data) => Boolean(data.mobile || data.email), {
     message: 'Provide either a mobile number or an email address',
+  })
+  .refine((data) => data.role !== 'owner' || Boolean(data.mobile), {
+    message: '10-digit mobile number is required for Owner registration',
+    path: ['mobile'],
   });
 
 const refreshSchema = z.object({
