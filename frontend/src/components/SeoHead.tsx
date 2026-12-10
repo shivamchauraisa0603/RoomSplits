@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
-const SITE_URL = 'https://roomsplits.in';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
+const SITE_URL = 'https://www.roomsplits.in';
+const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg?v=2`;
 const DEFAULT_DESCRIPTION =
   'Discover verified student PGs & hostels across India with zero brokerage. Book ₹9 in-person inspections, compare transparent rent & amenities, and move in with Verified Move-In Checklist & Direct Owner Payment.';
 

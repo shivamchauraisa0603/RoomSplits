@@ -5,8 +5,8 @@ const { Property } = require('../../models/Property.model');
 const { VerificationStatus } = require('../../constants/status');
 const { getSignedUrl } = require('../../utils/cloudinary.util');
 
-const SITE_URL = 'https://roomsplits.in';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
+const SITE_URL = 'https://www.roomsplits.in';
+const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg?v=2`;
 
 const escapeHtml = (val) =>
   String(val || '')
@@ -45,6 +45,9 @@ const renderHtmlDocument = ({ title, description, canonical, ogImage, ogType = '
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:image" content="${escapeHtml(ogImage || DEFAULT_OG_IMAGE)}" />
+    <meta property="og:image:secure_url" content="${escapeHtml(ogImage || DEFAULT_OG_IMAGE)}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
