@@ -638,7 +638,6 @@ export function OwnerVerificationPage() {
   const [idDoc, setIdDoc] = useState<File | undefined>();
   const [panDoc, setPanDoc] = useState<File | undefined>();
   const [ownerPhoto, setOwnerPhoto] = useState<File | undefined>();
-  const [authDoc, setAuthDoc] = useState<File | undefined>();
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
@@ -668,11 +667,10 @@ export function OwnerVerificationPage() {
     setError('');
     setSuccess('');
     try {
-      const [compressedId, compressedPan, compressedPhoto, compressedAuth] = await Promise.all([
+      const [compressedId, compressedPan, compressedPhoto] = await Promise.all([
         idDoc ? compressImageForUpload(idDoc) : Promise.resolve(undefined),
         panDoc ? compressImageForUpload(panDoc) : Promise.resolve(undefined),
         ownerPhoto ? compressImageForUpload(ownerPhoto) : Promise.resolve(undefined),
-        authDoc ? compressImageForUpload(authDoc) : Promise.resolve(undefined),
       ]);
       const payload = {
         businessName,
@@ -683,13 +681,11 @@ export function OwnerVerificationPage() {
         idDocument: compressedId,
         panDocument: compressedPan,
         ownerPhoto: compressedPhoto,
-        authorityDocument: compressedAuth,
       };
       const hasAllExistingDocs = Boolean(
         profile?.idDocumentUrl &&
           profile?.panDocumentUrl &&
-          profile?.ownerPhotoUrl &&
-          profile?.authorityDocumentUrl,
+          profile?.ownerPhotoUrl,
       );
       const updated =
         profile && (hasAllExistingDocs || profile.verificationStatus === 'approved')
@@ -800,7 +796,7 @@ export function OwnerVerificationPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="rounded-xl bg-surface-container-low/70 p-3.5 border border-outline-variant/40">
             <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
               Aadhaar Card *
@@ -837,7 +833,7 @@ export function OwnerVerificationPage() {
           </div>
           <div className="rounded-xl bg-surface-container-low/70 p-3.5 border border-outline-variant/40">
             <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
-              Owner Photo (Clear Selfie / Passport Photo) *
+              Owner Photo *
             </label>
             <input
               type="file"
@@ -850,30 +846,13 @@ export function OwnerVerificationPage() {
               <div className="mt-2 flex items-center gap-2.5">
                 <img src={profile.ownerPhotoUrl} alt="Owner" className="w-10 h-10 rounded-full object-cover border border-outline-variant/50" />
                 <a href={profile.ownerPhotoUrl} target="_blank" rel="noreferrer" className="text-xs text-primary font-semibold hover:underline">
-                  View Uploaded Owner Photo ↗
+                  View Photo ↗
                 </a>
               </div>
             )}
           </div>
-          <div className="rounded-xl bg-surface-container-low/70 p-3.5 border border-outline-variant/40">
-            <label className="text-label-sm uppercase text-on-surface-variant block mb-1.5">
-              Property Authority / Deed *
-            </label>
-            <input
-              type="file"
-              accept="image/*,application/pdf"
-              required={!profile?.authorityDocumentUrl}
-              onChange={(e) => setAuthDoc(e.target.files?.[0])}
-              className="text-body-sm w-full"
-            />
-            {profile?.authorityDocumentUrl && (
-              <a href={profile.authorityDocumentUrl} target="_blank" rel="noreferrer" className="inline-block mt-1.5 text-xs text-primary font-semibold hover:underline">
-                View Uploaded Property Deed ↗
-              </a>
-            )}
-          </div>
         </div>
-        <p className="text-xs text-on-surface-variant">All 4 documents (Aadhaar, PAN, Owner Photo, and Property Deed) are mandatory. Accepted: JPG, PNG, WEBP, or PDF (camera photos are auto-compressed).</p>
+        <p className="text-xs text-on-surface-variant">All 3 documents (Aadhaar, PAN, and Owner Photo) are mandatory. Accepted: JPG, PNG, WEBP, or PDF (camera photos are auto-compressed).</p>
         <button type="submit" disabled={busy} className="px-6 h-11 rounded-xl bg-primary text-on-primary text-label-lg">
           {busy ? 'Uploading...' : 'Submit for Verification'}
         </button>

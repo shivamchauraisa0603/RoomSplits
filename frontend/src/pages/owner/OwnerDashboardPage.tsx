@@ -140,7 +140,7 @@ export function OwnerDashboardPage() {
                 Owner KYC Status: {ownerProfile.verificationStatus.replace(/_/g, ' ').toUpperCase()}
               </p>
               <p className="text-body-sm text-on-secondary-fixed-variant">
-                {ownerProfile.adminReviewNote || 'Upload identity and property authority documents to create and publish properties.'}
+                {ownerProfile.adminReviewNote || 'Upload Aadhaar, PAN, Owner Photo, and UPI/Bank payout details to verify your account.'}
               </p>
             </div>
           </div>

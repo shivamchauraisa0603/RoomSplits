@@ -39,7 +39,7 @@ export function PrivacyPolicyPage() {
               <strong className="text-on-surface">Optional Location Data:</strong> If you grant GPS permission or choose a campus/city manually, coordinates and city/locality labels are used solely to show nearby hostels and calculate distances. Coordinates are stored in your browser for convenience and are never sold to advertisers.
             </li>
             <li>
-              <strong className="text-on-surface">Owner KYC &amp; Property Records:</strong> Property photos, room pricing, rules, government ID proofs, and property authority documents submitted by hostel owners for verification. Private KYC and agreement documents are stored with restricted access and served via time-limited signed URLs.
+              <strong className="text-on-surface">Owner KYC &amp; Property Records:</strong> Property photos, room pricing, rules, government ID proofs (Aadhaar &amp; PAN), and owner verification photos submitted by hostel owners. Private KYC and agreement documents are stored with restricted access and served via time-limited signed URLs.
             </li>
             <li>
               <strong className="text-on-surface">Bookings, Inspections &amp; Disputes:</strong> Visit slot bookings, move-in/move-out checklist acknowledgements, inspection photos, reviews, and support ticket attachments used for tenancy management and fair deposit arbitration.

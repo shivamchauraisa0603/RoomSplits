@@ -30,7 +30,6 @@ const ensureOwnerKycSubmitted = async (ownerId) => {
   const hasCompleteDocs =
     profile &&
     profile.idDocumentPublicId &&
-    profile.authorityDocumentPublicId &&
     (isApproved || (profile.panDocumentPublicId && profile.ownerPhotoPublicId));
 
   if (
@@ -39,7 +38,7 @@ const ensureOwnerKycSubmitted = async (ownerId) => {
     (!profile.upiId && !(profile.bankAccountNumber && profile.ifscCode))
   ) {
     throw new AppError(
-      'Please upload your Aadhaar, PAN Card, Owner Photo, Property Deed, and UPI/bank details before creating a listing',
+      'Please upload your Aadhaar, PAN Card, Owner Photo, and UPI/bank details before creating a listing',
       403,
       ErrorCode.OWNER_NOT_VERIFIED,
     );

@@ -20,7 +20,6 @@ const docFields = documentUpload.fields([
   { name: 'idDocument', maxCount: 1 },
   { name: 'panDocument', maxCount: 1 },
   { name: 'ownerPhoto', maxCount: 1 },
-  { name: 'authorityDocument', maxCount: 1 },
 ]);
 
 router.post('/apply', requireRole(Role.OWNER), docFields, validate(applyOwnerSchema), applyOwner);

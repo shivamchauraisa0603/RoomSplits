@@ -257,18 +257,6 @@ function PropertyModerationModal({
                 ) : (
                   <span className="text-outline">PAN not uploaded</span>
                 )}
-                {ownerProfile?.authorityDocumentUrl ? (
-                  <a
-                    href={ownerProfile.authorityDocumentUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-primary hover:underline"
-                  >
-                    View Property Authority Deed
-                  </a>
-                ) : (
-                  <span className="text-outline">Authority Deed not uploaded</span>
-                )}
               </div>
             </section>
           </div>
@@ -355,7 +343,7 @@ function PropertyModerationModal({
                 setNote(e.target.value);
                 if (noteError) setNoteError('');
               }}
-              placeholder="e.g. Photos, address, and owner deed verified — OR explain missing/mismatched proof..."
+              placeholder="e.g. Photos, address, and owner KYC verified — OR explain missing/mismatched proof..."
               className="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-body-sm focus:outline-none focus:border-primary"
             />
             {noteError && <p className="text-label-sm text-error mt-1">{noteError}</p>}
@@ -502,11 +490,6 @@ export function AdminVerificationsPage() {
                     {o.panDocumentUrl && (
                       <a href={o.panDocumentUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline">
                         View PAN Card
-                      </a>
-                    )}
-                    {o.authorityDocumentUrl && (
-                      <a href={o.authorityDocumentUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-                        View Authority Deed
                       </a>
                     )}
                   </div>

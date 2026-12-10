@@ -490,7 +490,6 @@ export const ownersApi = {
     idDocument?: File;
     panDocument?: File;
     ownerPhoto?: File;
-    authorityDocument?: File;
   }) => {
     const fd = new FormData();
     if (payload.businessName) fd.append('businessName', payload.businessName);
@@ -501,7 +500,6 @@ export const ownersApi = {
     if (payload.idDocument) fd.append('idDocument', payload.idDocument);
     if (payload.panDocument) fd.append('panDocument', payload.panDocument);
     if (payload.ownerPhoto) fd.append('ownerPhoto', payload.ownerPhoto);
-    if (payload.authorityDocument) fd.append('authorityDocument', payload.authorityDocument);
     return api.post<ApiResponse<OwnerProfile>>('/owners/apply', fd).then((r) => r.data.data);
   },
 
@@ -517,7 +515,6 @@ export const ownersApi = {
     idDocument?: File;
     panDocument?: File;
     ownerPhoto?: File;
-    authorityDocument?: File;
   }) => {
     const fd = new FormData();
     if (payload.businessName) fd.append('businessName', payload.businessName);
@@ -528,7 +525,6 @@ export const ownersApi = {
     if (payload.idDocument) fd.append('idDocument', payload.idDocument);
     if (payload.panDocument) fd.append('panDocument', payload.panDocument);
     if (payload.ownerPhoto) fd.append('ownerPhoto', payload.ownerPhoto);
-    if (payload.authorityDocument) fd.append('authorityDocument', payload.authorityDocument);
     return api.patch<ApiResponse<OwnerProfile>>('/owners/me/profile', fd).then((r) => r.data.data);
   },
 

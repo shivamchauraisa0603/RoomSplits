@@ -58,7 +58,6 @@ export interface OwnerProfile {
   idDocumentUrl?: string | null;
   panDocumentUrl?: string | null;
   ownerPhotoUrl?: string | null;
-  authorityDocumentUrl?: string | null;
   reviewedAt?: string;
   createdAt?: string;
   updatedAt?: string;

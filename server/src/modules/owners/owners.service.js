@@ -22,9 +22,6 @@ const formatOwnerProfile = (profile) => {
     idDocumentUrl: obj.idDocumentPublicId ? getSignedUrl(obj.idDocumentPublicId) : null,
     panDocumentUrl: obj.panDocumentPublicId ? getSignedUrl(obj.panDocumentPublicId) : null,
     ownerPhotoUrl: obj.ownerPhotoPublicId ? getSignedUrl(obj.ownerPhotoPublicId) : null,
-    authorityDocumentUrl: obj.authorityDocumentPublicId
-      ? getSignedUrl(obj.authorityDocumentPublicId)
-      : null,
   };
 };
 
@@ -70,16 +67,6 @@ const applyPayoutAndDocFields = async (userId, profile, data = {}, files) => {
     docsUpdated = true;
   }
 
-  if (files && files.authorityDocument && files.authorityDocument[0]) {
-    const uploaded = await uploadToCloudinary(
-      files.authorityDocument[0].buffer,
-      `accommodation/private/owners/${userId}/authority`,
-      true,
-    );
-    profile.authorityDocumentPublicId = uploaded.publicId;
-    docsUpdated = true;
-  }
-
   return { payoutChanged, docsUpdated };
 };
 
@@ -98,11 +85,10 @@ const applyOwnerService = async (userId, data, files, req) => {
   if (
     !profile.idDocumentPublicId ||
     !profile.panDocumentPublicId ||
-    !profile.ownerPhotoPublicId ||
-    !profile.authorityDocumentPublicId
+    !profile.ownerPhotoPublicId
   ) {
     throw new AppError(
-      'Aadhaar Card, PAN Card, Owner Photo, and Property Authority Deed are all required',
+      'Aadhaar Card, PAN Card, and Owner Photo are all required',
       422,
       ErrorCode.VALIDATION_ERROR,
     );

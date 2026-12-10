@@ -121,9 +121,6 @@ const formatOwnerProfileDocs = (profile) => {
     idDocumentUrl: obj.idDocumentPublicId ? getSignedUrl(obj.idDocumentPublicId) : null,
     panDocumentUrl: obj.panDocumentPublicId ? getSignedUrl(obj.panDocumentPublicId) : null,
     ownerPhotoUrl: obj.ownerPhotoPublicId ? getSignedUrl(obj.ownerPhotoPublicId) : null,
-    authorityDocumentUrl: obj.authorityDocumentPublicId
-      ? getSignedUrl(obj.authorityDocumentPublicId)
-      : null,
   };
 };
 

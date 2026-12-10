@@ -230,16 +230,14 @@ export function OwnerPropertiesPage() {
             <strong>Owner KYC ({ownerProfile.verificationStatus.replace(/_/g, ' ')}):</strong>{' '}
             {ownerProfile.idDocumentUrl &&
             ownerProfile.panDocumentUrl &&
-            ownerProfile.ownerPhotoUrl &&
-            ownerProfile.authorityDocumentUrl
+            ownerProfile.ownerPhotoUrl
               ? 'Your KYC & payout details are submitted. You can create a Draft property & upload photos right now while Admin reviews your KYC.'
-              : 'Upload your Aadhaar Card, PAN Card, Owner Photo, Property Deed, and UPI/Bank payout details first to create property listings.'}
+              : 'Upload your Aadhaar Card, PAN Card, Owner Photo, and UPI/Bank payout details first to create property listings.'}
           </div>
           <Link to="/owner/verification" className="px-4 py-2 rounded-lg bg-secondary-container text-on-secondary text-label-md shrink-0 text-center">
             {ownerProfile.idDocumentUrl &&
             ownerProfile.panDocumentUrl &&
-            ownerProfile.ownerPhotoUrl &&
-            ownerProfile.authorityDocumentUrl
+            ownerProfile.ownerPhotoUrl
               ? 'View KYC Details'
               : 'Complete KYC Now'}
           </Link>

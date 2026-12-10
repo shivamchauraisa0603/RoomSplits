@@ -191,40 +191,15 @@ export function ExplorePage() {
         canonicalPath={seoCanonical}
         jsonLd={properties.length > 0 ? exploreJsonLd : null}
       />
-      {/* Hero Section */}
-      <section className="relative w-full bg-gradient-to-b from-surface-container-low/75 via-surface-container-low/50 to-transparent px-4 lg:px-10 pt-10 pb-16">
-        <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-highest shadow-sm mb-5">
-            <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" aria-hidden="true" />
-            <span className="text-label-sm text-tertiary font-bold tracking-wide uppercase">
-              Verified Student Housing Protocol Live
-            </span>
-            <span className="text-outline-variant" aria-hidden="true">•</span>
-            <span className="text-label-sm text-on-surface-variant flex items-center gap-1">
-              <span className="material-symbols-outlined material-symbols-filled text-[14px] text-tertiary" aria-hidden="true">
-                verified
-              </span>
-              Zero Brokerage • Direct Owner Payment
-            </span>
-          </div>
-
-          <h1 className="text-display-lg text-on-surface max-w-4xl tracking-tight mb-4">
-            Find Verified PGs &amp; Hostels Near Your University.{' '}
-            <span className="text-primary underline decoration-primary-fixed decoration-wavy decoration-2 underline-offset-8">
-              Zero Brokerage.
-            </span>
-          </h1>
-          <p className="text-body-lg text-on-surface-variant max-w-2xl mb-8">
-            Book in-person room inspections for just <span className="font-bold text-secondary">₹9</span> with
-            guaranteed slot confirmation. Move in with our Verified Move-In Checklist &amp; Direct Owner Payment.
-          </p>
-
+      {/* Search Bar Section */}
+      <section className="relative w-full bg-gradient-to-b from-surface-container-low/75 via-surface-container-low/40 to-transparent px-4 lg:px-10 pt-5 sm:pt-7 pb-4">
+        <div className="max-w-7xl mx-auto flex flex-col items-center">
           {/* Interactive Search Widget */}
           <form
             onSubmit={handleSearchSubmit}
             role="search"
             aria-label="Search verified student PGs and hostels"
-            className="w-full max-w-5xl bg-surface-container-lowest rounded-xl shadow-xl p-4 lg:p-6 mb-10 text-left"
+            className="w-full max-w-6xl bg-surface-container-lowest rounded-xl shadow-lg border border-outline-variant/40 p-4 lg:p-5 text-left"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 lg:gap-4 items-end">
               <div className="lg:col-span-3 flex flex-col gap-1.5">
@@ -405,47 +380,16 @@ export function ExplorePage() {
               </div>
             </div>
           </form>
-
-          {/* Trust Bar */}
-          <div className="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="flex items-center gap-3 p-3.5 bg-surface-container rounded-lg shadow-sm">
-              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm" aria-hidden="true">
-                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">domain_verification</span>
-              </div>
-              <div className="text-left">
-                <div className="text-title-md font-bold text-on-surface">Verified Properties</div>
-                <div className="text-body-sm text-on-surface-variant">Owner KYC &amp; Deed Audited</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-3.5 bg-surface-container rounded-lg shadow-sm">
-              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-tertiary shadow-sm" aria-hidden="true">
-                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance</span>
-              </div>
-              <div className="text-left">
-                <div className="text-title-md font-bold text-on-surface">Verified Move-In &amp; Direct Pay</div>
-                <div className="text-body-sm text-on-surface-variant">Owner UPI Receipt &amp; Checklists</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-3.5 bg-surface-container rounded-lg shadow-sm">
-              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-secondary shadow-sm" aria-hidden="true">
-                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
-              </div>
-              <div className="text-left">
-                <div className="text-title-md font-bold text-on-surface">₹9 Visit Shield</div>
-                <div className="text-body-sm text-on-surface-variant">Scheduled Slots • Refundable on Cancel</div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       {/* Curated Accommodations Grid */}
-      <section className="w-full py-12 px-4 lg:px-10">
+      <section className="w-full py-6 sm:py-8 px-4 lg:px-10">
         <div className="max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <span className="text-label-sm text-primary uppercase tracking-widest">Live Backend Inventory</span>
-              <h2 className="text-headline-lg text-on-surface mt-1">Curated Accommodations Near You</h2>
+              <h1 className="text-headline-lg text-on-surface mt-1">Curated Accommodations Near You</h1>
             </div>
 
             <div className="flex items-center gap-3">
@@ -722,12 +666,12 @@ export function ExplorePage() {
           )}
 
           {/* Three Pillar Value Bento */}
-          <div className="pt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="pt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30">
               <div className="w-11 h-11 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center mb-4" aria-hidden="true">
                 <span className="material-symbols-outlined text-[24px]" aria-hidden="true">calendar_month</span>
               </div>
-              <h3 className="text-headline-md text-on-surface mb-2">The ₹9 Property Visit</h3>
+              <h2 className="text-headline-md text-on-surface mb-2">The ₹9 Property Visit</h2>
               <p className="text-body-md text-on-surface-variant">
                 Reserve an exact inspection slot with verified property owners for ₹9. Instant refund protection if the host cancels.
               </p>
@@ -736,7 +680,7 @@ export function ExplorePage() {
               <div className="w-11 h-11 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center mb-4" aria-hidden="true">
                 <span className="material-symbols-outlined text-[24px]" aria-hidden="true">shield_lock</span>
               </div>
-              <h3 className="text-headline-md text-on-surface mb-2">Audit-Grade Security Deposits</h3>
+              <h2 className="text-headline-md text-on-surface mb-2">Audit-Grade Security Deposits</h2>
               <p className="text-body-md text-on-surface-variant">
                 Co-signed move-in &amp; move-out inspection checklists with photo evidence vault and Ombudsman dispute arbitration.
               </p>
@@ -745,10 +689,71 @@ export function ExplorePage() {
               <div className="w-11 h-11 rounded-lg bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center mb-4" aria-hidden="true">
                 <span className="material-symbols-outlined text-[24px]" aria-hidden="true">receipt_long</span>
               </div>
-              <h3 className="text-headline-md text-on-surface mb-2">All-Inclusive Pricing Ledger</h3>
+              <h2 className="text-headline-md text-on-surface mb-2">All-Inclusive Pricing Ledger</h2>
               <p className="text-body-md text-on-surface-variant">
                 Upfront monthly rent, security deposit, and additional charges before you book—zero hidden brokerage fees.
               </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom Brand Showcase & Trust Section */}
+      <section className="relative w-full bg-gradient-to-b from-transparent via-surface-container-low/50 to-surface-container-low/80 px-4 lg:px-10 py-10 sm:py-14 border-t border-outline-variant/30">
+        <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-highest shadow-sm mb-5">
+            <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" aria-hidden="true" />
+            <span className="text-label-sm text-tertiary font-bold tracking-wide uppercase">
+              Verified Student Housing Protocol Live
+            </span>
+            <span className="text-outline-variant" aria-hidden="true">•</span>
+            <span className="text-label-sm text-on-surface-variant flex items-center gap-1">
+              <span className="material-symbols-outlined material-symbols-filled text-[14px] text-tertiary" aria-hidden="true">
+                verified
+              </span>
+              Zero Brokerage • Direct Owner Payment
+            </span>
+          </div>
+
+          <h2 className="text-display-lg text-on-surface max-w-4xl tracking-tight mb-4">
+            Find Verified PGs &amp; Hostels Near Your University.{' '}
+            <span className="text-primary underline decoration-primary-fixed decoration-wavy decoration-2 underline-offset-8">
+              Zero Brokerage.
+            </span>
+          </h2>
+          <p className="text-body-lg text-on-surface-variant max-w-2xl mb-8">
+            Book in-person room inspections for just <span className="font-bold text-secondary">₹9</span> with
+            guaranteed slot confirmation. Move in with our Verified Move-In Checklist &amp; Direct Owner Payment.
+          </p>
+
+          {/* Trust Bar */}
+          <div className="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="flex items-center gap-3 p-3.5 bg-surface-container rounded-lg shadow-sm">
+              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm" aria-hidden="true">
+                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">domain_verification</span>
+              </div>
+              <div className="text-left">
+                <div className="text-title-md font-bold text-on-surface">Verified Properties</div>
+                <div className="text-body-sm text-on-surface-variant">Owner KYC &amp; Photos Verified</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 p-3.5 bg-surface-container rounded-lg shadow-sm">
+              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-tertiary shadow-sm" aria-hidden="true">
+                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance</span>
+              </div>
+              <div className="text-left">
+                <div className="text-title-md font-bold text-on-surface">Verified Move-In &amp; Direct Pay</div>
+                <div className="text-body-sm text-on-surface-variant">Owner UPI Receipt &amp; Checklists</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 p-3.5 bg-surface-container rounded-lg shadow-sm">
+              <div className="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-secondary shadow-sm" aria-hidden="true">
+                <span className="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+              </div>
+              <div className="text-left">
+                <div className="text-title-md font-bold text-on-surface">₹9 Visit Shield</div>
+                <div className="text-body-sm text-on-surface-variant">Scheduled Slots • Refundable on Cancel</div>
+              </div>
             </div>
           </div>
         </div>
