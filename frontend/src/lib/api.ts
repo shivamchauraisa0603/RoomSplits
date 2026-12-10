@@ -172,7 +172,7 @@ export const authApi = {
 
   register: (payload: {
     name: string;
-    mobile?: string;
+    mobile: string;
     email?: string;
     otp: string;
     otpChannel?: 'email' | 'mobile';

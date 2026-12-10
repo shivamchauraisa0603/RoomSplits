@@ -20,7 +20,7 @@ interface AuthContextValue {
   loginWithOtp: (payload: { mobile?: string; email?: string; otp: string }) => Promise<AuthUser>;
   registerWithOtp: (payload: {
     name: string;
-    mobile?: string;
+    mobile: string;
     email?: string;
     otp: string;
     otpChannel?: 'email' | 'mobile';
@@ -84,7 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const registerWithOtp = async (payload: {
     name: string;
-    mobile?: string;
+    mobile: string;
     email?: string;
     otp: string;
     otpChannel?: 'email' | 'mobile';

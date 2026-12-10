@@ -155,9 +155,9 @@ const registerService = async (arg1, arg2, arg3, arg4, arg5) => {
       ErrorCode.VALIDATION_ERROR,
     );
   }
-  if (role === Role.OWNER && !mobile) {
+  if (!mobile || !/^[6-9]\d{9}$/.test(mobile)) {
     throw new AppError(
-      '10-digit mobile number is required for Owner registration',
+      '10-digit mobile number is required for registration',
       422,
       ErrorCode.VALIDATION_ERROR,
     );
