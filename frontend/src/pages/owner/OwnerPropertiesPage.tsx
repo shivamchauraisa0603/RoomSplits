@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertBanner,
@@ -8,6 +8,14 @@ import {
   formatDate,
   formatINR,
 } from '../../components/Common';
+import {
+  OWNER_TERMS_CLOSING,
+  OWNER_TERMS_INTRO,
+  OWNER_TERMS_SECTIONS,
+  OWNER_TERMS_TITLE,
+  OWNER_TERMS_UPDATED,
+  OWNER_TERMS_VERSION,
+} from '../../constants/ownerTerms';
 import { useLocationContext } from '../../context/LocationContext';
 import { extractErrorMessage, ownersApi, propertiesApi } from '../../lib/api';
 import type { OwnerProfile, Property, VisitSlot } from '../../types/api';
@@ -76,6 +84,21 @@ export function OwnerPropertiesPage() {
     rules: string;
   } | null>(null);
 
+  // Final-step Terms & Conditions modal state
+  type CreatePayload = Omit<Parameters<typeof propertiesApi.create>[0], 'termsAccepted' | 'termsVersion'>;
+  const [pendingProperty, setPendingProperty] = useState<CreatePayload | null>(null);
+  const [termsScrolled, setTermsScrolled] = useState(false);
+  const [termsAgreed, setTermsAgreed] = useState(false);
+  const termsBoxRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!pendingProperty) return;
+    const el = termsBoxRef.current;
+    if (el && el.scrollHeight <= el.clientHeight + 24) {
+      setTermsScrolled(true);
+    }
+  }, [pendingProperty]);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -107,38 +130,53 @@ export function OwnerPropertiesPage() {
     void load();
   }, [load]);
 
-  const handleCreateProperty = async (e: React.FormEvent) => {
+  const handleCreateProperty = (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    setSuccess('');
+    setPendingProperty({
+      type: form.type,
+      name: form.name,
+      description: form.description || undefined,
+      address: form.address,
+      city: form.city,
+      locality: form.locality,
+      pincode: form.pincode,
+      coordinates: [Number(form.lng), Number(form.lat)],
+      gender: form.gender,
+      rooms: roomDrafts.map((rd) => ({
+        type: rd.type,
+        rent: Number(rd.rent),
+        deposit: Number(rd.deposit),
+        capacity: Number(rd.capacity),
+        available: Number(rd.available),
+        amenities: rd.amenities.split(',').map((s) => s.trim()).filter(Boolean),
+      })),
+      rules: form.rules.split(',').map((s) => s.trim()).filter(Boolean),
+    });
+    setTermsScrolled(false);
+    setTermsAgreed(false);
+  };
+
+  const handleConfirmTermsAndSubmit = async () => {
+    if (!pendingProperty || !termsScrolled || !termsAgreed) return;
     setBusy(true);
     setError('');
     setSuccess('');
     try {
       await propertiesApi.create({
-        type: form.type,
-        name: form.name,
-        description: form.description || undefined,
-        address: form.address,
-        city: form.city,
-        locality: form.locality,
-        pincode: form.pincode,
-        coordinates: [Number(form.lng), Number(form.lat)],
-        gender: form.gender,
-        rooms: roomDrafts.map((rd) => ({
-          type: rd.type,
-          rent: Number(rd.rent),
-          deposit: Number(rd.deposit),
-          capacity: Number(rd.capacity),
-          available: Number(rd.available),
-          amenities: rd.amenities.split(',').map((s) => s.trim()).filter(Boolean),
-        })),
-        rules: form.rules.split(',').map((s) => s.trim()).filter(Boolean),
+        ...pendingProperty,
+        termsAccepted: true,
+        termsVersion: OWNER_TERMS_VERSION,
       });
-      setSuccess('Property created and queued for Admin moderation.');
+      setPendingProperty(null);
+      setSuccess('Terms accepted & property created! Upload photos and add visit slots while awaiting Admin approval.');
       setShowCreate(false);
       setSearchParams({});
       await load();
     } catch (err) {
       setError(extractErrorMessage(err));
+      setPendingProperty(null);
     } finally {
       setBusy(false);
     }
@@ -392,9 +430,14 @@ export function OwnerPropertiesPage() {
             </div>
           </div>
 
-          <button type="submit" disabled={busy} className="px-6 h-11 rounded-xl bg-primary text-on-primary text-label-lg">
-            {busy ? 'Creating...' : 'Create Property'}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" disabled={busy} className="px-6 h-11 rounded-xl bg-primary text-on-primary text-label-lg font-bold">
+              Review Owner Terms &amp; Submit Listing →
+            </button>
+            <span className="text-xs text-on-surface-variant">
+              Final step: Read &amp; accept RoomSplits Owner Terms &amp; Conditions.
+            </span>
+          </div>
         </form>
       )}
 
@@ -630,6 +673,115 @@ export function OwnerPropertiesPage() {
               <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-primary text-on-primary text-label-md">Save Changes</button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Owner Terms & Conditions Agreement Modal */}
+      {pendingProperty && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="owner-terms-modal-title"
+        >
+          <div className="w-full max-w-2xl rounded-2xl bg-surface-container-lowest border border-outline-variant/50 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div className="bg-primary text-on-primary px-5 py-4 flex items-start justify-between gap-3">
+              <div>
+                <span className="text-label-sm uppercase tracking-wider opacity-85 block">{OWNER_TERMS_UPDATED}</span>
+                <h2 id="owner-terms-modal-title" className="text-headline-sm font-bold mt-0.5">
+                  {OWNER_TERMS_TITLE}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingProperty(null)}
+                className="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0"
+                aria-label="Close terms modal"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <div
+              ref={termsBoxRef}
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                if (el.scrollTop + el.clientHeight >= el.scrollHeight - 24) {
+                  setTermsScrolled(true);
+                }
+              }}
+              className="p-5 overflow-y-auto space-y-4 text-body-sm text-on-surface-variant border-b border-outline-variant/30"
+            >
+              <p className="text-on-surface font-medium">{OWNER_TERMS_INTRO}</p>
+              {OWNER_TERMS_SECTIONS.map((sec) => (
+                <section key={sec.heading} className="space-y-1.5">
+                  <h3 className="text-title-sm text-on-surface font-bold">{sec.heading}</h3>
+                  {sec.lead && <p className="text-on-surface-variant">{sec.lead}</p>}
+                  <ul className="list-disc pl-5 space-y-1">
+                    {sec.bullets.map((b, idx) => (
+                      <li key={idx}>{b}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              <p className="font-bold text-on-surface pt-2 border-t border-outline-variant/30">
+                {OWNER_TERMS_CLOSING}
+              </p>
+            </div>
+
+            <div className="p-4 sm:p-5 bg-surface-container-low space-y-3">
+              <div
+                className={`text-xs font-semibold flex items-center gap-1.5 ${
+                  termsScrolled ? 'text-tertiary' : 'text-secondary'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  {termsScrolled ? 'check_circle' : 'arrow_downward'}
+                </span>
+                <span>
+                  {termsScrolled
+                    ? 'You have scrolled to the end — you may now tick the agreement box.'
+                    : 'Please scroll down to the bottom of the Terms & Conditions to enable acceptance.'}
+                </span>
+              </div>
+
+              <label
+                className={`flex items-start gap-2.5 text-body-sm ${
+                  termsScrolled ? 'cursor-pointer text-on-surface' : 'cursor-not-allowed text-outline'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  disabled={!termsScrolled}
+                  checked={termsAgreed}
+                  onChange={(e) => setTermsAgreed(e.target.checked)}
+                  className="mt-1 w-4 h-4 accent-primary"
+                />
+                <span>
+                  I have read all 15 clauses above and voluntarily agree to the{' '}
+                  <strong>{OWNER_TERMS_TITLE}</strong>.
+                </span>
+              </label>
+
+              <div className="flex flex-wrap justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPendingProperty(null)}
+                  className="px-4 h-10 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-label-md"
+                >
+                  Back to Edit
+                </button>
+                <button
+                  type="button"
+                  disabled={!termsScrolled || !termsAgreed || busy}
+                  onClick={() => void handleConfirmTermsAndSubmit()}
+                  className="px-5 h-10 rounded-xl bg-primary text-on-primary text-label-md font-bold disabled:opacity-50"
+                >
+                  {busy ? 'Submitting Listing...' : 'Agree & Submit Property Listing'}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

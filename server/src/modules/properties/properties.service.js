@@ -7,6 +7,8 @@ const { AppError } = require('../../utils/appError.util');
 const { ErrorCode } = require('../../constants/errorCodes');
 const { uploadToCloudinary, deleteFromCloudinary, getSignedUrl } = require('../../utils/cloudinary.util');
 const { getPaginationOptions, getPaginationMeta } = require('../../utils/pagination.util');
+const { recordAuditLog } = require('../../utils/audit.util');
+const { OWNER_TERMS_VERSION } = require('../../constants/ownerTerms');
 
 const formatProperty = (doc) => {
   const obj = doc.toObject ? doc.toObject() : doc;
@@ -63,8 +65,11 @@ const ensureVerifiedOwner = async (ownerId) => {
   }
 };
 
-const createPropertyService = async (ownerId, data) => {
+const createPropertyService = async (ownerId, data, req) => {
   await ensureOwnerKycSubmitted(ownerId);
+
+  const termsAcceptedAt = new Date();
+  const termsVersion = data.termsVersion || OWNER_TERMS_VERSION;
 
   const property = await Property.create({
     ownerId,
@@ -80,8 +85,21 @@ const createPropertyService = async (ownerId, data) => {
     rooms: data.rooms,
     additionalCharges: data.additionalCharges || [],
     rules: data.rules || [],
+    termsAccepted: true,
+    termsAcceptedAt,
+    termsVersion,
+    termsAcceptedIp: req?.ip,
     isPublished: false,
     verificationStatus: VerificationStatus.PENDING,
+  });
+
+  await recordAuditLog({
+    actorId: ownerId,
+    action: 'OWNER_PROPERTY_TERMS_ACCEPTED',
+    targetType: 'Property',
+    targetId: property._id,
+    metadata: { termsVersion, termsAcceptedAt },
+    req,
   });
 
   return formatProperty(property);

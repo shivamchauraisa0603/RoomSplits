@@ -29,9 +29,15 @@ const createPropertySchema = z.object({
   rooms: z.array(roomSchema).min(1, 'At least one room type is required'),
   additionalCharges: z.array(additionalChargeSchema).default([]),
   rules: z.array(z.string()).default([]),
+  termsAccepted: z.literal(true, {
+    errorMap: () => ({
+      message: 'Please read and agree to the RoomSplits Owner Terms & Conditions to complete listing',
+    }),
+  }),
+  termsVersion: z.string().max(40).optional(),
 });
 
-const updatePropertySchema = createPropertySchema.partial();
+const updatePropertySchema = createPropertySchema.omit({ termsAccepted: true, termsVersion: true }).partial();
 
 const searchPropertiesSchema = z.object({
   city: z.string().optional(),

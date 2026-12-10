@@ -240,6 +240,8 @@ export const propertiesApi = {
     rooms: Array<{ type: string; rent: number; deposit: number; capacity: number; available: number; amenities: string[] }>;
     additionalCharges?: Array<{ label: string; amount: number }>;
     rules?: string[];
+    termsAccepted: boolean;
+    termsVersion?: string;
   }) => api.post<ApiResponse<Property>>('/properties', payload).then((r) => r.data.data),
 
   update: (id: string, payload: Record<string, unknown>) =>

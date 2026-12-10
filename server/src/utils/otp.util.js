@@ -126,7 +126,7 @@ const verifyMailConnection = async () => {
 
 const formatFromAddress = (raw) => {
   const val = String(raw || '').trim();
-  if (!val) return `Roomsplits <${env.SMTP_USER}>`;
+  if (!val) return 'Roomsplits <roomsplits@gmail.com>';
   if (val.includes('<') && val.includes('>')) return val;
   const parts = val.split(/\s+/);
   const emailPart = parts.find((p) => p.includes('@'));
@@ -146,25 +146,21 @@ const parseSenderParts = (raw) => {
   return { name: 'Roomsplits', email: formatted.trim() };
 };
 
-const sendOtpEmail = async (email, otp) => {
+const sendTransactionalEmail = async ({ to, subject, text, html }) => {
+  const recipient = String(to || '').trim().toLowerCase();
+  if (!recipient) {
+    throw new AppError('Recipient email address is required', 422, ErrorCode.VALIDATION_ERROR);
+  }
+  if (recipient.endsWith('@test.local')) {
+    logger.info(`[TEST] Skipped external email to ${recipient}: ${subject}`);
+    return { skipped: true };
+  }
+
   const brevoKey = getBrevoApiKey();
   const transporter = getMailTransporter();
   if (!brevoKey && !transporter) {
-    throw new AppError('Email OTP service is not configured', 503, ErrorCode.INTERNAL_ERROR);
+    throw new AppError('Email delivery service is not configured', 503, ErrorCode.INTERNAL_ERROR);
   }
-  const expiryMins = Math.ceil(env.OTP_EXPIRY_SECONDS / 60);
-  const subject = `${otp} is your Roomsplits verification code`;
-  const text = `Your Roomsplits 6-digit verification code is ${otp}. It is valid for ${expiryMins} minutes. Do not share this code with anyone.`;
-  const html = `
-        <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e2e7ff; border-radius: 12px; background: #faf8ff; color: #131b2e;">
-          <h2 style="margin: 0 0 8px; color: #0037b0;">Roomsplits Verification</h2>
-          <p style="margin: 0 0 20px; color: #434655; font-size: 14px;">Use this 6-digit code to verify your account. It expires in ${expiryMins} minutes.</p>
-          <div style="font-size: 32px; font-weight: 800; letter-spacing: 6px; padding: 16px; text-align: center; background: #ffffff; border-radius: 10px; border: 1px solid #c4c5d7; color: #0037b0;">
-            ${otp}
-          </div>
-          <p style="margin: 20px 0 0; font-size: 12px; color: #747686;">If you did not request this code, you can safely ignore this email.</p>
-        </div>
-      `;
 
   if (brevoKey) {
     const sender = parseSenderParts(env.SMTP_FROM);
@@ -178,24 +174,24 @@ const sendOtpEmail = async (email, otp) => {
         },
         body: JSON.stringify({
           sender,
-          to: [{ email }],
+          to: [{ email: recipient }],
           subject,
           textContent: text,
           htmlContent: html,
         }),
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) {
         const errBody = await response.text().catch(() => '');
         logger.error(`Brevo HTTPS API error (${response.status}): ${errBody}`);
         throw new Error(`Brevo API returned ${response.status}`);
       }
-      logger.info(`OTP email sent via Brevo HTTPS API to ${maskEmail(email)}`);
-      return;
+      logger.info(`Email sent via Brevo HTTPS API from ${sender.email} to ${maskEmail(recipient)}`);
+      return { sent: true, from: sender.email };
     } catch (err) {
-      logger.error(`Failed to send OTP via Brevo HTTPS API to ${maskEmail(email)}: ${err.message}`);
+      logger.error(`Failed to send email via Brevo HTTPS API to ${maskEmail(recipient)}: ${err.message}`);
       throw new AppError(
-        'Could not deliver OTP email right now. Check BREVO_API_KEY and verified sender email.',
+        `Could not deliver email right now. Ensure BREVO_API_KEY and verified sender (${sender.email}) are active.`,
         502,
         ErrorCode.INTERNAL_ERROR,
       );
@@ -206,20 +202,38 @@ const sendOtpEmail = async (email, otp) => {
   try {
     await transporter.sendMail({
       from,
-      to: email,
+      to: recipient,
       subject,
       text,
       html,
     });
   } catch (err) {
-    logger.error(`Failed to send OTP email to ${maskEmail(email)}: ${err.message}`);
+    logger.error(`Failed to send email to ${maskEmail(recipient)}: ${err.message}`);
     throw new AppError(
-      'Could not deliver OTP email right now. Please verify email settings or try again.',
+      'Could not deliver email right now. Please verify email settings or try again.',
       502,
       ErrorCode.INTERNAL_ERROR,
     );
   }
-  logger.info(`OTP email sent to ${maskEmail(email)}`);
+  logger.info(`Email sent from ${from} to ${maskEmail(recipient)}`);
+  return { sent: true, from };
+};
+
+const sendOtpEmail = async (email, otp) => {
+  const expiryMins = Math.ceil(env.OTP_EXPIRY_SECONDS / 60);
+  const subject = `${otp} is your Roomsplits verification code`;
+  const text = `Your Roomsplits 6-digit verification code is ${otp}. It is valid for ${expiryMins} minutes. Do not share this code with anyone.`;
+  const html = `
+        <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e2e7ff; border-radius: 12px; background: #faf8ff; color: #131b2e;">
+          <h2 style="margin: 0 0 8px; color: #0037b0;">Roomsplits Verification</h2>
+          <p style="margin: 0 0 20px; color: #434655; font-size: 14px;">Use this 6-digit code to verify your account. It expires in ${expiryMins} minutes.</p>
+          <div style="font-size: 32px; font-weight: 800; letter-spacing: 6px; padding: 16px; text-align: center; background: #ffffff; border-radius: 10px; border: 1px solid #c4c5d7; color: #0037b0;">
+            ${otp}
+          </div>
+          <p style="margin: 20px 0 0; font-size: 12px; color: #747686;">If you did not request this code, you can safely ignore this email.</p>
+        </div>
+      `;
+  await sendTransactionalEmail({ to: email, subject, text, html });
 };
 
 const sendOtpSms = async (identifier, otp, email, options = {}) => {
@@ -286,6 +300,7 @@ module.exports = {
   checkSendRateLimit,
   recordSendAttempt,
   sendOtpSms,
+  sendTransactionalEmail,
   getMailTransporter,
   verifyMailConnection,
   hasEmailDelivery,

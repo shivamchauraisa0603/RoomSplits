@@ -35,7 +35,7 @@ const env = {
   SMTP_PORT: parseInt(optional('SMTP_PORT', '587'), 10),
   SMTP_USER: optional('SMTP_USER', ''),
   SMTP_PASS: optional('SMTP_PASS', ''),
-  SMTP_FROM: optional('SMTP_FROM', ''),
+  SMTP_FROM: optional('SMTP_FROM', 'Roomsplits <roomsplits@gmail.com>'),
 
   CASHFREE_APP_ID: optional('CASHFREE_APP_ID', ''),
   CASHFREE_SECRET_KEY: optional('CASHFREE_SECRET_KEY', ''),

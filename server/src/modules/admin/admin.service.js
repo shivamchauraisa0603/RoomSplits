@@ -25,6 +25,8 @@ const { ErrorCode } = require('../../constants/errorCodes');
 const { getSignedUrl } = require('../../utils/cloudinary.util');
 const { getPaginationOptions, getPaginationMeta } = require('../../utils/pagination.util');
 const { recordAuditLog } = require('../../utils/audit.util');
+const { sendPropertyApprovedEmail } = require('../../utils/email.util');
+const { logger } = require('../../utils/logger.util');
 const redis = require('../../config/redis');
 
 const getDashboardStatsService = async () => {
@@ -228,9 +230,10 @@ const moderatePropertyService = async (adminId, propertyId, action, note, req) =
   const property = await Property.findOne({ _id: propertyId, isDeleted: false });
   if (!property) throw new AppError('Property not found', 404, ErrorCode.NOT_FOUND);
 
+  let approvedOwnerProfile = null;
   if (action === 'approve') {
-    const ownerProfile = await OwnerProfile.findOne({ userId: property.ownerId }).select('verificationStatus');
-    if (!ownerProfile || ownerProfile.verificationStatus !== VerificationStatus.APPROVED) {
+    approvedOwnerProfile = await OwnerProfile.findOne({ userId: property.ownerId });
+    if (!approvedOwnerProfile || approvedOwnerProfile.verificationStatus !== VerificationStatus.APPROVED) {
       throw new AppError(
         'Approve the Owner KYC verification first before approving this property listing.',
         400,
@@ -277,6 +280,35 @@ const moderatePropertyService = async (adminId, propertyId, action, note, req) =
       relatedEntity: { type: 'Property', id: property._id },
     }),
   ]);
+
+  if (action === 'approve') {
+    try {
+      const ownerUser = await User.findById(property.ownerId).select('name email mobile');
+      if (ownerUser && ownerUser.email) {
+        const mailResult = await sendPropertyApprovedEmail({
+          ownerUser,
+          ownerProfile: approvedOwnerProfile,
+          property,
+          formattedProperty: formatProperty(property),
+          reviewNote: note,
+        });
+        if (mailResult && mailResult.sent) {
+          property.listingEmailSentAt = new Date();
+          await property.save();
+          await recordAuditLog({
+            actorId: adminId,
+            action: 'PROPERTY_LISTED_EMAIL_SENT',
+            targetType: 'Property',
+            targetId: property._id,
+            metadata: { to: ownerUser.email, from: mailResult.from },
+            req,
+          });
+        }
+      }
+    } catch (emailErr) {
+      logger.error(`Property approval email error for property ${property._id}: ${emailErr.message}`);
+    }
+  }
 
   return property;
 };

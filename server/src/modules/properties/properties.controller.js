@@ -14,7 +14,7 @@ const { sendSuccess } = require('../../utils/apiResponse.util');
 
 const createProperty = async (req, res, next) => {
   try {
-    const property = await createPropertyService(req.user._id, req.body);
+    const property = await createPropertyService(req.user._id, req.body, req);
     sendSuccess(res, property, 201);
   } catch (err) {
     next(err);
