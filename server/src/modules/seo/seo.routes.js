@@ -5,8 +5,8 @@ const { Property } = require('../../models/Property.model');
 const { VerificationStatus } = require('../../constants/status');
 const { getSignedUrl } = require('../../utils/cloudinary.util');
 
-const SITE_URL = 'https://www.roomsplits.in';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg?v=2`;
+const SITE_URL = 'https://roomsplits.in';
+const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg?v=3`;
 
 const escapeHtml = (val) =>
   String(val || '')
