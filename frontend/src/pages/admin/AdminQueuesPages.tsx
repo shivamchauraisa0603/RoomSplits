@@ -221,7 +221,18 @@ function PropertyModerationModal({
                   <p className="text-error font-semibold">Warning: Owner user account is currently suspended.</p>
                 )}
               </div>
-              <div className="flex flex-wrap gap-3 pt-1 text-label-sm">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1 text-label-sm">
+                {ownerProfile?.ownerPhotoUrl && (
+                  <a
+                    href={ownerProfile.ownerPhotoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-primary hover:underline"
+                  >
+                    <img src={ownerProfile.ownerPhotoUrl} alt="Owner" className="w-6 h-6 rounded-full object-cover" />
+                    <span>Owner Photo</span>
+                  </a>
+                )}
                 {ownerProfile?.idDocumentUrl ? (
                   <a
                     href={ownerProfile.idDocumentUrl}
@@ -229,10 +240,22 @@ function PropertyModerationModal({
                     rel="noreferrer"
                     className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-primary hover:underline"
                   >
-                    View Owner ID Proof
+                    View Aadhaar
                   </a>
                 ) : (
-                  <span className="text-outline">ID Proof not uploaded</span>
+                  <span className="text-outline">Aadhaar not uploaded</span>
+                )}
+                {ownerProfile?.panDocumentUrl ? (
+                  <a
+                    href={ownerProfile.panDocumentUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-primary hover:underline"
+                  >
+                    View PAN Card
+                  </a>
+                ) : (
+                  <span className="text-outline">PAN not uploaded</span>
                 )}
                 {ownerProfile?.authorityDocumentUrl ? (
                   <a
@@ -464,10 +487,21 @@ export function AdminVerificationsPage() {
                   <p className="text-xs text-on-surface-variant">
                     Payout UPI: <strong className="font-mono text-on-surface">{o.upiId || 'Not set'}</strong> • Bank: {o.bankAccountHolder || '—'} ({o.bankAccountNumber || '—'} • IFSC {o.ifscCode || '—'})
                   </p>
-                  <div className="flex gap-3 text-label-sm">
+                  <div className="flex flex-wrap items-center gap-3 text-label-sm">
+                    {o.ownerPhotoUrl && (
+                      <a href={o.ownerPhotoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-primary hover:underline">
+                        <img src={o.ownerPhotoUrl} alt="Owner" className="w-6 h-6 rounded-full object-cover border border-outline-variant/50" />
+                        <span>View Owner Photo</span>
+                      </a>
+                    )}
                     {o.idDocumentUrl && (
                       <a href={o.idDocumentUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-                        View ID Document
+                        View Aadhaar
+                      </a>
+                    )}
+                    {o.panDocumentUrl && (
+                      <a href={o.panDocumentUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                        View PAN Card
                       </a>
                     )}
                     {o.authorityDocumentUrl && (

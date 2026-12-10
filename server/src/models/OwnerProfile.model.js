@@ -15,7 +15,9 @@ const OwnerProfileSchema = new mongoose.Schema(
       enum: Object.values(VerificationStatus),
       default: VerificationStatus.PENDING,
     },
-    idDocumentPublicId: { type: String },       // Cloudinary public_id
+    idDocumentPublicId: { type: String },       // Aadhaar Card (Cloudinary public_id)
+    panDocumentPublicId: { type: String },      // PAN Card (Cloudinary public_id)
+    ownerPhotoPublicId: { type: String },       // Owner Live/Passport Photo (Cloudinary public_id)
     authorityDocumentPublicId: { type: String },
     adminReviewNote: { type: String },
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

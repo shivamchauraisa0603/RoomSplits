@@ -488,6 +488,8 @@ export const ownersApi = {
     bankAccountNumber?: string;
     ifscCode?: string;
     idDocument?: File;
+    panDocument?: File;
+    ownerPhoto?: File;
     authorityDocument?: File;
   }) => {
     const fd = new FormData();
@@ -497,6 +499,8 @@ export const ownersApi = {
     if (payload.bankAccountNumber) fd.append('bankAccountNumber', payload.bankAccountNumber);
     if (payload.ifscCode) fd.append('ifscCode', payload.ifscCode);
     if (payload.idDocument) fd.append('idDocument', payload.idDocument);
+    if (payload.panDocument) fd.append('panDocument', payload.panDocument);
+    if (payload.ownerPhoto) fd.append('ownerPhoto', payload.ownerPhoto);
     if (payload.authorityDocument) fd.append('authorityDocument', payload.authorityDocument);
     return api.post<ApiResponse<OwnerProfile>>('/owners/apply', fd).then((r) => r.data.data);
   },
@@ -511,6 +515,8 @@ export const ownersApi = {
     bankAccountNumber?: string;
     ifscCode?: string;
     idDocument?: File;
+    panDocument?: File;
+    ownerPhoto?: File;
     authorityDocument?: File;
   }) => {
     const fd = new FormData();
@@ -520,6 +526,8 @@ export const ownersApi = {
     if (payload.bankAccountNumber) fd.append('bankAccountNumber', payload.bankAccountNumber);
     if (payload.ifscCode) fd.append('ifscCode', payload.ifscCode);
     if (payload.idDocument) fd.append('idDocument', payload.idDocument);
+    if (payload.panDocument) fd.append('panDocument', payload.panDocument);
+    if (payload.ownerPhoto) fd.append('ownerPhoto', payload.ownerPhoto);
     if (payload.authorityDocument) fd.append('authorityDocument', payload.authorityDocument);
     return api.patch<ApiResponse<OwnerProfile>>('/owners/me/profile', fd).then((r) => r.data.data);
   },

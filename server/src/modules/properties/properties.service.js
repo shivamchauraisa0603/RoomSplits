@@ -26,14 +26,20 @@ const formatProperty = (doc) => {
 
 const ensureOwnerKycSubmitted = async (ownerId) => {
   const profile = await OwnerProfile.findOne({ userId: ownerId });
+  const isApproved = profile && profile.verificationStatus === VerificationStatus.APPROVED;
+  const hasCompleteDocs =
+    profile &&
+    profile.idDocumentPublicId &&
+    profile.authorityDocumentPublicId &&
+    (isApproved || (profile.panDocumentPublicId && profile.ownerPhotoPublicId));
+
   if (
     !profile ||
-    !profile.idDocumentPublicId ||
-    !profile.authorityDocumentPublicId ||
+    !hasCompleteDocs ||
     (!profile.upiId && !(profile.bankAccountNumber && profile.ifscCode))
   ) {
     throw new AppError(
-      'Please submit your KYC documents and UPI/bank payout details before creating a property listing',
+      'Please upload your Aadhaar, PAN Card, Owner Photo, Property Deed, and UPI/bank details before creating a listing',
       403,
       ErrorCode.OWNER_NOT_VERIFIED,
     );

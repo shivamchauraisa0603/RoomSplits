@@ -56,6 +56,8 @@ export interface OwnerProfile {
   verificationStatus: VerificationStatus;
   adminReviewNote?: string;
   idDocumentUrl?: string | null;
+  panDocumentUrl?: string | null;
+  ownerPhotoUrl?: string | null;
   authorityDocumentUrl?: string | null;
   reviewedAt?: string;
   createdAt?: string;

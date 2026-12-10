@@ -20,6 +20,8 @@ const formatOwnerProfile = (profile) => {
   return {
     ...obj,
     idDocumentUrl: obj.idDocumentPublicId ? getSignedUrl(obj.idDocumentPublicId) : null,
+    panDocumentUrl: obj.panDocumentPublicId ? getSignedUrl(obj.panDocumentPublicId) : null,
+    ownerPhotoUrl: obj.ownerPhotoPublicId ? getSignedUrl(obj.ownerPhotoPublicId) : null,
     authorityDocumentUrl: obj.authorityDocumentPublicId
       ? getSignedUrl(obj.authorityDocumentPublicId)
       : null,
@@ -48,6 +50,26 @@ const applyPayoutAndDocFields = async (userId, profile, data = {}, files) => {
     docsUpdated = true;
   }
 
+  if (files && files.panDocument && files.panDocument[0]) {
+    const uploaded = await uploadToCloudinary(
+      files.panDocument[0].buffer,
+      `accommodation/private/owners/${userId}/pan`,
+      true,
+    );
+    profile.panDocumentPublicId = uploaded.publicId;
+    docsUpdated = true;
+  }
+
+  if (files && files.ownerPhoto && files.ownerPhoto[0]) {
+    const uploaded = await uploadToCloudinary(
+      files.ownerPhoto[0].buffer,
+      `accommodation/private/owners/${userId}/photo`,
+      true,
+    );
+    profile.ownerPhotoPublicId = uploaded.publicId;
+    docsUpdated = true;
+  }
+
   if (files && files.authorityDocument && files.authorityDocument[0]) {
     const uploaded = await uploadToCloudinary(
       files.authorityDocument[0].buffer,
@@ -73,9 +95,14 @@ const applyOwnerService = async (userId, data, files, req) => {
 
   await applyPayoutAndDocFields(userId, profile, data, files);
 
-  if (!profile.idDocumentPublicId || !profile.authorityDocumentPublicId) {
+  if (
+    !profile.idDocumentPublicId ||
+    !profile.panDocumentPublicId ||
+    !profile.ownerPhotoPublicId ||
+    !profile.authorityDocumentPublicId
+  ) {
     throw new AppError(
-      'Both identity and property authority documents are required',
+      'Aadhaar Card, PAN Card, Owner Photo, and Property Authority Deed are all required',
       422,
       ErrorCode.VALIDATION_ERROR,
     );
