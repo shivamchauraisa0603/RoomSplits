@@ -344,7 +344,7 @@ const searchPropertiesService = async (query) => {
   ]);
 
   return {
-    items: items.map((item) => formatProperty(item, { includePrivateDocs: true })),
+    items: items.map((item) => formatProperty(item)),
     meta: getPaginationMeta(total, options),
   };
 };
