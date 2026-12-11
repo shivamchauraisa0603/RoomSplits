@@ -227,22 +227,30 @@ export const propertiesApi = {
   getMyListings: (params?: { page?: number; limit?: number }) =>
     api.get<ApiResponse<Property[]>>('/properties/owner/my-listings', { params }).then(unwrapList),
 
-  create: (payload: {
-    type: 'pg' | 'hostel';
-    name: string;
-    description?: string;
-    address: string;
-    city: string;
-    locality: string;
-    pincode: string;
-    coordinates: [number, number];
-    gender: 'male' | 'female' | 'unisex';
-    rooms: Array<{ type: string; rent: number; deposit: number; capacity: number; available: number; amenities: string[] }>;
-    additionalCharges?: Array<{ label: string; amount: number }>;
-    rules?: string[];
-    termsAccepted: boolean;
-    termsVersion?: string;
-  }) => api.post<ApiResponse<Property>>('/properties', payload).then((r) => r.data.data),
+  create: (
+    payload: {
+      type: 'pg' | 'hostel';
+      name: string;
+      description?: string;
+      address: string;
+      city: string;
+      locality: string;
+      pincode: string;
+      coordinates: [number, number];
+      gender: 'male' | 'female' | 'unisex';
+      rooms: Array<{ type: string; rent: number; deposit: number; capacity: number; available: number; amenities: string[] }>;
+      additionalCharges?: Array<{ label: string; amount: number }>;
+      rules?: string[];
+      termsAccepted: boolean;
+      termsVersion?: string;
+    },
+    govtPropertyDoc: File,
+  ) => {
+    const fd = new FormData();
+    fd.append('payload', JSON.stringify(payload));
+    fd.append('govtPropertyDoc', govtPropertyDoc);
+    return api.post<ApiResponse<Property>>('/properties', fd).then((r) => r.data.data);
+  },
 
   update: (id: string, payload: Record<string, unknown>) =>
     api.patch<ApiResponse<Property>>(`/properties/${id}`, payload).then((r) => r.data.data),
@@ -258,6 +266,12 @@ export const propertiesApi = {
 
   deletePhoto: (id: string, photoKey: string) =>
     api.delete<ApiResponse<Property>>(`/properties/${id}/photos/${encodeURIComponent(photoKey)}`).then((r) => r.data.data),
+
+  uploadGovtDocument: (id: string, file: File) => {
+    const fd = new FormData();
+    fd.append('govtPropertyDoc', file);
+    return api.post<ApiResponse<Property>>(`/properties/${id}/govt-document`, fd).then((r) => r.data.data);
+  },
 
   publish: (id: string) =>
     api.post<ApiResponse<Property>>(`/properties/${id}/publish`).then((r) => r.data.data),

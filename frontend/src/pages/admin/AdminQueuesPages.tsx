@@ -197,6 +197,24 @@ function PropertyModerationModal({
                   <strong className="text-on-surface">Description:</strong>{' '}
                   {property.description?.trim() ? property.description : 'No description provided.'}
                 </p>
+                <div className="pt-1.5 border-t border-outline-variant/30 flex flex-wrap items-center justify-between gap-2">
+                  <strong className="text-on-surface">Govt-Recognised Property Paper:</strong>
+                  {property.govtDocumentUrl ? (
+                    <a
+                      href={property.govtDocumentUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed font-semibold text-label-sm hover:underline inline-flex items-center gap-1"
+                    >
+                      View Govt Property Doc
+                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                    </a>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container text-label-sm font-semibold">
+                      Not Uploaded
+                    </span>
+                  )}
+                </div>
               </div>
             </section>
 
@@ -564,6 +582,15 @@ export function AdminVerificationsPage() {
                           Owner KYC: {p.ownerProfile.verificationStatus}
                         </span>
                       )}
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-label-sm ${
+                          p.govtDocumentUrl
+                            ? 'bg-tertiary-fixed text-on-tertiary-fixed'
+                            : 'bg-error-container text-on-error-container'
+                        }`}
+                      >
+                        {p.govtDocumentUrl ? 'Govt Property Doc Uploaded' : 'Govt Property Doc Missing'}
+                      </span>
                     </div>
                     <p className="text-body-sm text-on-surface-variant">
                       {p.address}, {p.locality}, {p.city} - {p.pincode} • {p.type.toUpperCase()} ({p.gender})

@@ -42,6 +42,9 @@ const sendPropertyApprovedEmail = async ({ ownerUser, ownerProfile, property, fo
   const panUrl = ownerProfile?.panDocumentPublicId
     ? getSignedUrl(ownerProfile.panDocumentPublicId, SEVEN_DAYS_SECONDS)
     : null;
+  const govtPropertyDocUrl = property.govtDocumentPublicId
+    ? getSignedUrl(property.govtDocumentPublicId, SEVEN_DAYS_SECONDS)
+    : null;
 
   const photoUrls = (formattedProperty?.photoUrls || []).map((p) => p.url).filter(Boolean);
   const coords = property.location?.coordinates;
@@ -124,6 +127,7 @@ const sendPropertyApprovedEmail = async ({ ownerUser, ownerProfile, property, fo
             <tr><td style="padding:4px 0;"><strong>House Rules:</strong></td><td>${escapeHtml((property.rules || []).join(', ') || '—')}</td></tr>
             ${property.description ? `<tr><td style="padding:4px 0;vertical-align:top;"><strong>Description:</strong></td><td>${escapeHtml(property.description)}</td></tr>` : ''}
             ${reviewNote ? `<tr><td style="padding:4px 0;"><strong>Verification Note:</strong></td><td>${escapeHtml(reviewNote)}</td></tr>` : ''}
+            ${govtPropertyDocUrl ? `<tr><td style="padding:4px 0;"><strong>Govt-Recognised Property Doc:</strong></td><td><a href="${escapeHtml(govtPropertyDocUrl)}" target="_blank" style="color:#0037b0;font-weight:700;">View Govt Property Paper (7-day link) ↗</a></td></tr>` : ''}
           </table>
 
           <table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
@@ -191,6 +195,7 @@ const sendPropertyApprovedEmail = async ({ ownerUser, ownerProfile, property, fo
     `GPS: ${coordText}`,
     `Rooms: ${(property.rooms || []).map((r) => `${r.type}: ${formatINR(r.rent)}/mo, Deposit ${formatINR(r.deposit)}, ${r.available}/${r.capacity} beds`).join(' | ')}`,
     `Rules: ${(property.rules || []).join(', ') || '—'}`,
+    govtPropertyDocUrl ? `Government-Recognised Property Document: ${govtPropertyDocUrl}` : '',
     '',
     '=== OWNER KYC & PAYOUT DETAILS ===',
     `Owner Name: ${ownerUser.name || '—'} | Email: ${ownerUser.email} | Mobile: ${ownerUser.mobile || '—'}`,

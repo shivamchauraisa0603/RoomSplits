@@ -10,10 +10,16 @@ const { getPaginationOptions, getPaginationMeta } = require('../../utils/paginat
 const { recordAuditLog } = require('../../utils/audit.util');
 const { OWNER_TERMS_VERSION } = require('../../constants/ownerTerms');
 
-const formatProperty = (doc) => {
-  const obj = doc.toObject ? doc.toObject() : doc;
+const formatProperty = (doc, { includePrivateDocs = false } = {}) => {
+  const obj = doc.toObject ? doc.toObject() : { ...doc };
+  const govtDocId = obj.govtDocumentPublicId;
+  delete obj.govtDocumentPublicId;
+
   return {
     ...obj,
+    ...(includePrivateDocs
+      ? { govtDocumentUrl: govtDocId ? getSignedUrl(govtDocId) : null }
+      : {}),
     photoUrls: (obj.photos || []).map((publicId) => ({
       publicId,
       url:
@@ -65,8 +71,22 @@ const ensureVerifiedOwner = async (ownerId) => {
   }
 };
 
-const createPropertyService = async (ownerId, data, req) => {
+const createPropertyService = async (ownerId, data, govtDocFile, req) => {
   await ensureOwnerKycSubmitted(ownerId);
+
+  if (!govtDocFile || !govtDocFile.buffer) {
+    throw new AppError(
+      'Government-Recognised Property Document is mandatory when listing a property',
+      422,
+      ErrorCode.VALIDATION_ERROR,
+    );
+  }
+
+  const uploadedGovtDoc = await uploadToCloudinary(
+    govtDocFile.buffer,
+    `accommodation/private/owners/${ownerId}/properties`,
+    true,
+  );
 
   const termsAcceptedAt = new Date();
   const termsVersion = data.termsVersion || OWNER_TERMS_VERSION;
@@ -85,6 +105,8 @@ const createPropertyService = async (ownerId, data, req) => {
     rooms: data.rooms,
     additionalCharges: data.additionalCharges || [],
     rules: data.rules || [],
+    govtDocumentPublicId: uploadedGovtDoc.publicId,
+    govtDocumentUploadedAt: new Date(),
     termsAccepted: true,
     termsAcceptedAt,
     termsVersion,
@@ -98,11 +120,11 @@ const createPropertyService = async (ownerId, data, req) => {
     action: 'OWNER_PROPERTY_TERMS_ACCEPTED',
     targetType: 'Property',
     targetId: property._id,
-    metadata: { termsVersion, termsAcceptedAt },
+    metadata: { termsVersion, termsAcceptedAt, govtDocumentUploaded: true },
     req,
   });
 
-  return formatProperty(property);
+  return formatProperty(property, { includePrivateDocs: true });
 };
 
 const updatePropertyService = async (ownerId, propertyId, data) => {
@@ -121,7 +143,7 @@ const updatePropertyService = async (ownerId, propertyId, data) => {
   Object.assign(property, updates);
   await property.save();
 
-  return formatProperty(property);
+  return formatProperty(property, { includePrivateDocs: true });
 };
 
 const deletePropertyService = async (ownerId, propertyId) => {
@@ -157,7 +179,7 @@ const uploadPropertyPhotosService = async (ownerId, propertyId, files) => {
   property.photos.push(...newPublicIds);
   await property.save();
 
-  return formatProperty(property);
+  return formatProperty(property, { includePrivateDocs: true });
 };
 
 const deletePropertyPhotoService = async (ownerId, propertyId, publicId) => {
@@ -175,7 +197,48 @@ const deletePropertyPhotoService = async (ownerId, propertyId, publicId) => {
   property.photos = property.photos.filter((p) => p !== publicId);
   await property.save();
 
-  return formatProperty(property);
+  return formatProperty(property, { includePrivateDocs: true });
+};
+
+const uploadGovtPropertyDocService = async (ownerId, propertyId, file, req) => {
+  const property = await Property.findOne({ _id: propertyId, isDeleted: false });
+  if (!property) throw new AppError('Property not found', 404, ErrorCode.NOT_FOUND);
+  if (String(property.ownerId) !== String(ownerId)) {
+    throw new AppError('Not authorized to upload property documents', 403, ErrorCode.RESOURCE_NOT_OWNER);
+  }
+  if (!file || !file.buffer) {
+    throw new AppError('Government-Recognised Property Document file is required', 422, ErrorCode.VALIDATION_ERROR);
+  }
+
+  const uploaded = await uploadToCloudinary(
+    file.buffer,
+    `accommodation/private/owners/${ownerId}/properties`,
+    true,
+  );
+  if (property.govtDocumentPublicId) {
+    await deleteFromCloudinary(property.govtDocumentPublicId).catch(() => {});
+  }
+
+  property.govtDocumentPublicId = uploaded.publicId;
+  property.govtDocumentUploadedAt = new Date();
+  if (property.verificationStatus !== VerificationStatus.PENDING) {
+    property.verificationStatus = VerificationStatus.PENDING;
+    property.isPublished = false;
+    property.verifiedBadge = false;
+    property.adminNote = 'Government property document updated — pending admin verification';
+  }
+  await property.save();
+
+  await recordAuditLog({
+    actorId: ownerId,
+    action: 'OWNER_PROPERTY_GOVT_DOC_UPLOADED',
+    targetType: 'Property',
+    targetId: property._id,
+    metadata: { govtDocumentUploadedAt: property.govtDocumentUploadedAt },
+    req,
+  });
+
+  return formatProperty(property, { includePrivateDocs: true });
 };
 
 const publishPropertyService = async (ownerId, propertyId) => {
@@ -186,6 +249,13 @@ const publishPropertyService = async (ownerId, propertyId) => {
   if (String(property.ownerId) !== String(ownerId)) {
     throw new AppError('Not authorized to publish this property', 403, ErrorCode.RESOURCE_NOT_OWNER);
   }
+  if (!property.govtDocumentPublicId) {
+    throw new AppError(
+      'Upload your Government-Recognised Property Document before publishing this property.',
+      400,
+      ErrorCode.VALIDATION_ERROR,
+    );
+  }
 
   property.isPublished = true;
   if (property.verificationStatus === VerificationStatus.REJECTED) {
@@ -194,7 +264,7 @@ const publishPropertyService = async (ownerId, propertyId) => {
   }
   await property.save();
 
-  return formatProperty(property);
+  return formatProperty(property, { includePrivateDocs: true });
 };
 
 const getOwnerListingsService = async (ownerId, query) => {
@@ -210,7 +280,7 @@ const getOwnerListingsService = async (ownerId, query) => {
   ]);
 
   return {
-    items: items.map(formatProperty),
+    items: items.map((item) => formatProperty(item, { includePrivateDocs: true })),
     meta: getPaginationMeta(total, options),
   };
 };
@@ -274,7 +344,7 @@ const searchPropertiesService = async (query) => {
   ]);
 
   return {
-    items: items.map(formatProperty),
+    items: items.map((item) => formatProperty(item, { includePrivateDocs: true })),
     meta: getPaginationMeta(total, options),
   };
 };
@@ -286,19 +356,18 @@ const getPropertyByIdService = async (propertyId, requester) => {
   );
   if (!property) throw new AppError('Property not found', 404, ErrorCode.NOT_FOUND);
 
+  const ownerIdStr = String(property.ownerId._id || property.ownerId);
+  const isOwner = Boolean(requester && String(requester._id) === ownerIdStr);
+  const isAdmin = Boolean(requester && requester.role === Role.ADMIN);
+
   const isPubliclyVisible =
     property.isPublished && property.verificationStatus === VerificationStatus.APPROVED;
 
-  if (!isPubliclyVisible) {
-    const ownerIdStr = String(property.ownerId._id || property.ownerId);
-    const isOwner = requester && String(requester._id) === ownerIdStr;
-    const isAdmin = requester && requester.role === Role.ADMIN;
-    if (!isOwner && !isAdmin) {
-      throw new AppError('Property not found', 404, ErrorCode.NOT_FOUND);
-    }
+  if (!isPubliclyVisible && !isOwner && !isAdmin) {
+    throw new AppError('Property not found', 404, ErrorCode.NOT_FOUND);
   }
 
-  return formatProperty(property);
+  return formatProperty(property, { includePrivateDocs: isOwner || isAdmin });
 };
 
 const comparePropertiesService = async (idsParam) => {
@@ -346,6 +415,7 @@ module.exports = {
   deletePropertyService,
   uploadPropertyPhotosService,
   deletePropertyPhotoService,
+  uploadGovtPropertyDocService,
   publishPropertyService,
   getOwnerListingsService,
   searchPropertiesService,

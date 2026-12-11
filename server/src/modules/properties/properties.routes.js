@@ -5,6 +5,7 @@ const {
   deleteProperty,
   uploadPropertyPhotos,
   deletePropertyPhoto,
+  uploadGovtPropertyDoc,
   publishProperty,
   getOwnerListings,
   searchProperties,
@@ -14,8 +15,10 @@ const {
 const { authenticate } = require('../../middleware/auth.middleware');
 const { requireRole } = require('../../middleware/role.middleware');
 const { validate } = require('../../middleware/validate.middleware');
-const { photoUpload } = require('../../middleware/upload.middleware');
+const { documentUpload, photoUpload } = require('../../middleware/upload.middleware');
 const { verifyAccessToken } = require('../../utils/jwt.util');
+const { AppError } = require('../../utils/appError.util');
+const { ErrorCode } = require('../../constants/errorCodes');
 const { Role } = require('../../constants/roles');
 const visitSlotRoutes = require('../visits/visitSlots.routes');
 const {
@@ -53,11 +56,37 @@ router.get('/owner/my-listings', authenticate, requireRole(Role.OWNER), getOwner
 // Public property detail (optional auth lets owner/admin preview unpublished listings)
 router.get('/:id', optionalAuth, getPropertyById);
 
+const parseMultipartPayload = (req, _res, next) => {
+  if (typeof req.body?.payload === 'string') {
+    try {
+      req.body = JSON.parse(req.body.payload);
+    } catch {
+      return next(new AppError('Invalid property payload JSON', 400, ErrorCode.VALIDATION_ERROR));
+    }
+  }
+  next();
+};
+
 // Owner mutations
-router.post('/', authenticate, requireRole(Role.OWNER), validate(createPropertySchema), createProperty);
+router.post(
+  '/',
+  authenticate,
+  requireRole(Role.OWNER),
+  documentUpload.single('govtPropertyDoc'),
+  parseMultipartPayload,
+  validate(createPropertySchema),
+  createProperty,
+);
 router.patch('/:id', authenticate, requireRole(Role.OWNER), validate(updatePropertySchema), updateProperty);
 router.delete('/:id', authenticate, requireRole(Role.OWNER), deleteProperty);
 
+router.post(
+  '/:id/govt-document',
+  authenticate,
+  requireRole(Role.OWNER),
+  documentUpload.single('govtPropertyDoc'),
+  uploadGovtPropertyDoc,
+);
 router.post(
   '/:id/photos',
   authenticate,

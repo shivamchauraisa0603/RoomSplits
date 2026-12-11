@@ -4,6 +4,7 @@ const {
   deletePropertyService,
   uploadPropertyPhotosService,
   deletePropertyPhotoService,
+  uploadGovtPropertyDocService,
   publishPropertyService,
   getOwnerListingsService,
   searchPropertiesService,
@@ -14,7 +15,7 @@ const { sendSuccess } = require('../../utils/apiResponse.util');
 
 const createProperty = async (req, res, next) => {
   try {
-    const property = await createPropertyService(req.user._id, req.body, req);
+    const property = await createPropertyService(req.user._id, req.body, req.file, req);
     sendSuccess(res, property, 201);
   } catch (err) {
     next(err);
@@ -52,6 +53,15 @@ const deletePropertyPhoto = async (req, res, next) => {
   try {
     const publicId = decodeURIComponent(req.params.photoKey);
     const property = await deletePropertyPhotoService(req.user._id, req.params.id, publicId);
+    sendSuccess(res, property);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const uploadGovtPropertyDoc = async (req, res, next) => {
+  try {
+    const property = await uploadGovtPropertyDocService(req.user._id, req.params.id, req.file, req);
     sendSuccess(res, property);
   } catch (err) {
     next(err);
@@ -109,6 +119,7 @@ module.exports = {
   deleteProperty,
   uploadPropertyPhotos,
   deletePropertyPhoto,
+  uploadGovtPropertyDoc,
   publishProperty,
   getOwnerListings,
   searchProperties,

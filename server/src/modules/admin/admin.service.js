@@ -212,7 +212,7 @@ const getPropertyModerationQueueService = async (query) => {
   );
 
   const items = rawItems.map((prop) => {
-    const formatted = formatProperty(prop);
+    const formatted = formatProperty(prop, { includePrivateDocs: true });
     const ownerKey =
       formatted.ownerId && typeof formatted.ownerId === 'object'
         ? String(formatted.ownerId._id)
@@ -238,6 +238,13 @@ const moderatePropertyService = async (adminId, propertyId, action, note, req) =
         'Approve the Owner KYC verification first before approving this property listing.',
         400,
         ErrorCode.OWNER_NOT_VERIFIED,
+      );
+    }
+    if (!property.govtDocumentPublicId) {
+      throw new AppError(
+        'Government-Recognised Property Document must be uploaded by the owner before approving this property listing.',
+        400,
+        ErrorCode.VALIDATION_ERROR,
       );
     }
     property.verificationStatus = VerificationStatus.APPROVED;

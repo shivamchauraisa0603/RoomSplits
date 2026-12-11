@@ -29,6 +29,8 @@ const PropertySchema = new mongoose.Schema(
     additionalCharges: [{ label: String, amount: Number }],
     rules: [String],
     photos: [String],           // Cloudinary public_ids
+    govtDocumentPublicId: { type: String }, // Private Cloudinary public_id for govt-recognised property paper
+    govtDocumentUploadedAt: { type: Date },
     isPublished: { type: Boolean, default: false },
     isDeleted: { type: Boolean, default: false },
     verificationStatus: {

@@ -55,6 +55,7 @@ export function OwnerPropertiesPage() {
     gender: 'unisex' as 'male' | 'female' | 'unisex',
     rules: 'No smoking, Quiet hours after 11 PM',
   });
+  const [govtDocFile, setGovtDocFile] = useState<File | null>(null);
   const [roomDrafts, setRoomDrafts] = useState<RoomDraft[]>([
     {
       type: 'Twin Sharing',
@@ -134,6 +135,10 @@ export function OwnerPropertiesPage() {
     e.preventDefault();
     setError('');
     setSuccess('');
+    if (!govtDocFile) {
+      setError('Please upload a Government-Recognised Property Document before proceeding.');
+      return;
+    }
     setPendingProperty({
       type: form.type,
       name: form.name,
@@ -159,18 +164,23 @@ export function OwnerPropertiesPage() {
   };
 
   const handleConfirmTermsAndSubmit = async () => {
-    if (!pendingProperty || !termsScrolled || !termsAgreed) return;
+    if (!pendingProperty || !termsScrolled || !termsAgreed || !govtDocFile) return;
     setBusy(true);
     setError('');
     setSuccess('');
     try {
-      await propertiesApi.create({
-        ...pendingProperty,
-        termsAccepted: true,
-        termsVersion: OWNER_TERMS_VERSION,
-      });
+      const preparedGovtDoc = await compressImageForUpload(govtDocFile);
+      await propertiesApi.create(
+        {
+          ...pendingProperty,
+          termsAccepted: true,
+          termsVersion: OWNER_TERMS_VERSION,
+        },
+        preparedGovtDoc,
+      );
       setPendingProperty(null);
-      setSuccess('Terms accepted & property created! Upload photos and add visit slots while awaiting Admin approval.');
+      setGovtDocFile(null);
+      setSuccess('Terms accepted, Government Property Document uploaded & property created! Upload photos and add visit slots while awaiting Admin approval.');
       setShowCreate(false);
       setSearchParams({});
       await load();
@@ -213,6 +223,23 @@ export function OwnerPropertiesPage() {
       );
       await propertiesApi.uploadPhotos(id, compressed);
       setSuccess(`${compressed.length} photo(s) uploaded.`);
+      await load();
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleUploadGovtDoc = async (id: string, file?: File | null) => {
+    if (!file) return;
+    setBusy(true);
+    setError('');
+    setSuccess('');
+    try {
+      const prepared = await compressImageForUpload(file);
+      await propertiesApi.uploadGovtDocument(id, prepared);
+      setSuccess('Government-Recognised Property Document uploaded.');
       await load();
     } catch (err) {
       setError(extractErrorMessage(err));
@@ -430,6 +457,28 @@ export function OwnerPropertiesPage() {
             </div>
           </div>
 
+          <div className="rounded-xl bg-primary-fixed/25 border border-primary/25 p-4 space-y-2">
+            <label htmlFor="property-govt-doc-input" className="text-label-sm uppercase text-on-surface block font-bold">
+              Government-Recognised Property Documents * (Mandatory)
+            </label>
+            <p className="text-xs text-on-surface-variant">
+              Upload your govt-approved property paper (Registered Sale Deed / Ownership Registry, Municipal Property Tax Receipt, Trade / Hostel License, or Govt Allotment Letter). Accepted: PDF, JPG, PNG, or WEBP.
+            </p>
+            <input
+              id="property-govt-doc-input"
+              type="file"
+              required
+              accept="image/*,application/pdf"
+              onChange={(e) => setGovtDocFile(e.target.files?.[0] || null)}
+              className="text-body-sm w-full"
+            />
+            {govtDocFile && (
+              <p className="text-xs text-tertiary font-semibold">
+                Selected: {govtDocFile.name} ({Math.max(1, Math.round(govtDocFile.size / 1024))} KB)
+              </p>
+            )}
+          </div>
+
           <div className="flex flex-wrap items-center gap-3">
             <button type="submit" disabled={busy} className="px-6 h-11 rounded-xl bg-primary text-on-primary text-label-lg font-bold">
               Review Owner Terms &amp; Submit Listing →
@@ -496,6 +545,15 @@ export function OwnerPropertiesPage() {
                       Upload Photos
                       <input type="file" multiple accept="image/*" className="hidden" onChange={(e) => void handleUploadPhotos(p._id, e.target.files)} />
                     </label>
+                    <label className="px-3 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-label-md cursor-pointer">
+                      {p.govtDocumentUrl ? 'Update Govt Paper' : 'Upload Govt Paper *'}
+                      <input
+                        type="file"
+                        accept="image/*,application/pdf"
+                        className="hidden"
+                        onChange={(e) => void handleUploadGovtDoc(p._id, e.target.files?.[0])}
+                      />
+                    </label>
                     <button
                       type="button"
                       onClick={() =>
@@ -543,6 +601,23 @@ export function OwnerPropertiesPage() {
                       </div>
                     </div>
                   ))}
+                </div>
+
+                {/* Govt Property Document status */}
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-body-sm">
+                  <span className="font-medium text-on-surface">Government-Recognised Property Document:</span>
+                  {p.govtDocumentUrl ? (
+                    <a
+                      href={p.govtDocumentUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-primary font-semibold hover:underline"
+                    >
+                      View Uploaded Govt Property Paper ↗
+                    </a>
+                  ) : (
+                    <span className="text-error font-semibold">Missing — upload required before approval</span>
+                  )}
                 </div>
 
                 {/* Photos preview with delete */}

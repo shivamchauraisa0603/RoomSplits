@@ -144,6 +144,8 @@ export interface Property {
   rules: string[];
   photos: string[];
   photoUrls?: PhotoUrl[];
+  govtDocumentUrl?: string | null;
+  govtDocumentUploadedAt?: string;
   isPublished: boolean;
   isDeleted?: boolean;
   verificationStatus: VerificationStatus;
